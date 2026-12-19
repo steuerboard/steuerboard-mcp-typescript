@@ -3,78 +3,36 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
 import { ClientUser, ClientUser$zodSchema } from "./clientuser.js";
 import {
   ClientUserUpdate,
   ClientUserUpdate$zodSchema,
 } from "./clientuserupdate.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const UpdateUserForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type UpdateUserForbiddenStatusCode = ClosedEnum<
-  typeof UpdateUserForbiddenStatusCode
->;
-
-export const UpdateUserForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const UpdateUserForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type UpdateUserForbiddenType = ClosedEnum<
-  typeof UpdateUserForbiddenType
->;
-
-export const UpdateUserForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const UpdateUserForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type UpdateUserForbiddenCode = ClosedEnum<
-  typeof UpdateUserForbiddenCode
->;
-
-export const UpdateUserForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const UpdateUserStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type UpdateUserStatusCode400 = ClosedEnum<
-  typeof UpdateUserStatusCode400
->;
-
-export const UpdateUserStatusCode400$zodSchema = z.literal(400);
-
-export const UpdateUserBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type UpdateUserBadRequestType = ClosedEnum<
-  typeof UpdateUserBadRequestType
->;
-
-export const UpdateUserBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const UpdateUserCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type UpdateUserCodeMissingClientID = ClosedEnum<
-  typeof UpdateUserCodeMissingClientID
->;
-
-export const UpdateUserCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type UpdateUserRequest = {
   id: string;
@@ -188,75 +146,71 @@ export const UpdateUserResponseBody1$zodSchema: z.ZodType<
 /**
  * The validation error(s)
  */
-export type UpdateUserResponseBody =
+export type UpdateUserUnprocessableEntityResponseBody =
   | UpdateUserResponseBody1
   | UpdateUserResponseBody2;
 
-export const UpdateUserResponseBody$zodSchema: z.ZodType<
-  UpdateUserResponseBody
+export const UpdateUserUnprocessableEntityResponseBody$zodSchema: z.ZodType<
+  UpdateUserUnprocessableEntityResponseBody
 > = z.union([
   z.lazy(() => UpdateUserResponseBody1$zodSchema),
   z.lazy(() => UpdateUserResponseBody2$zodSchema),
 ]).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type UpdateUserForbiddenResponseBody = {
-  status_code: UpdateUserForbiddenStatusCode;
-  type: UpdateUserForbiddenType;
-  code: UpdateUserForbiddenCode;
-  message: string;
-};
+export type UpdateUserForbiddenResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const UpdateUserForbiddenResponseBody$zodSchema: z.ZodType<
   UpdateUserForbiddenResponseBody
-> = z.object({
-  code: UpdateUserForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: UpdateUserForbiddenStatusCode$zodSchema,
-  type: UpdateUserForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type UpdateUserBadRequestResponseBody = {
-  status_code: UpdateUserStatusCode400;
-  type: UpdateUserBadRequestType;
-  code: UpdateUserCodeMissingClientID;
-  message: string;
-};
-
-export const UpdateUserBadRequestResponseBody$zodSchema: z.ZodType<
-  UpdateUserBadRequestResponseBody
-> = z.object({
-  code: UpdateUserCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: UpdateUserStatusCode400$zodSchema,
-  type: UpdateUserBadRequestType$zodSchema,
-}).describe("Missing client ID");
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type UpdateUserResponse =
   | ClientUser
-  | UpdateUserBadRequestResponseBody
-  | AuthError
-  | UpdateUserForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | NotFoundError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
   | UpdateUserResponseBody1
   | UpdateUserResponseBody2;
 
 export const UpdateUserResponse$zodSchema: z.ZodType<UpdateUserResponse> = z
   .union([
     ClientUser$zodSchema,
-    z.lazy(() => UpdateUserBadRequestResponseBody$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => UpdateUserForbiddenResponseBody$zodSchema),
-    NotFound$zodSchema,
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    NotFoundError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
     z.union([
       z.lazy(() => UpdateUserResponseBody1$zodSchema),
       z.lazy(() => UpdateUserResponseBody2$zodSchema),

@@ -207,21 +207,15 @@ async function $do(
     | ConnectionError
   >(
     M.json(201, CreateFileResponse$zodSchema, { key: "FileT" }),
-    M.json(400, CreateFileResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
+    M.json(400, CreateFileResponse$zodSchema, { key: "MissingClientIdError" }),
+    M.json(401, CreateFileResponse$zodSchema, { key: "UnauthorizedError" }),
+    M.json(403, CreateFileResponse$zodSchema, { key: "oneOf" }),
+    M.json(413, CreateFileResponse$zodSchema, { key: "PayloadTooLargeError" }),
+    M.json(422, CreateFileResponse$zodSchema, { key: "object" }),
+    M.json(429, CreateFileResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, CreateFileResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
     }),
-    M.json(401, CreateFileResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, CreateFileResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
-    }),
-    M.json(413, CreateFileResponse$zodSchema, {
-      key: "fourHundredAndThirteenApplicationJsonObject",
-    }),
-    M.json(422, CreateFileResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
-    }),
-    M.json(429, CreateFileResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, CreateFileResponse$zodSchema, { key: "internal_error" }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

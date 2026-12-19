@@ -3,39 +3,32 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
 import { AccountantUser, AccountantUser$zodSchema } from "./accountantuser.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const GetAccountantUserStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type GetAccountantUserStatusCode = ClosedEnum<
-  typeof GetAccountantUserStatusCode
->;
-
-export const GetAccountantUserStatusCode$zodSchema = z.literal(403);
-
-export const GetAccountantUserType = {
-  AuthError: "auth_error",
-} as const;
-export type GetAccountantUserType = ClosedEnum<typeof GetAccountantUserType>;
-
-export const GetAccountantUserType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const GetAccountantUserCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type GetAccountantUserCode = ClosedEnum<typeof GetAccountantUserCode>;
-
-export const GetAccountantUserCode$zodSchema = z.enum([
-  "missing_scope",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type GetAccountantUserRequest = { id: string };
 
@@ -97,41 +90,68 @@ export const GetAccountantUserUnprocessableEntityResponseBody$zodSchema:
   }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type GetAccountantUserForbiddenResponseBody = {
-  status_code: GetAccountantUserStatusCode;
-  type: GetAccountantUserType;
-  code: GetAccountantUserCode;
-  message: string;
-};
+export type GetAccountantUserResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
-export const GetAccountantUserForbiddenResponseBody$zodSchema: z.ZodType<
-  GetAccountantUserForbiddenResponseBody
-> = z.object({
-  code: GetAccountantUserCode$zodSchema,
-  message: z.string(),
-  status_code: GetAccountantUserStatusCode$zodSchema,
-  type: GetAccountantUserType$zodSchema,
-}).describe("Missing scope");
+export const GetAccountantUserResponseBody$zodSchema: z.ZodType<
+  GetAccountantUserResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  AccountantKeyRequiredError$zodSchema.and(
+    z.object({
+      code: z.literal("accountant_key_required"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type GetAccountantUserResponse =
   | AccountantUser
-  | AuthError
-  | GetAccountantUserForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
-  | GetAccountantUserUnprocessableEntityResponseBody;
+  | UnauthorizedError
+  | NotFoundError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | GetAccountantUserUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const GetAccountantUserResponse$zodSchema: z.ZodType<
   GetAccountantUserResponse
 > = z.union([
   AccountantUser$zodSchema,
-  AuthError$zodSchema,
-  z.lazy(() => GetAccountantUserForbiddenResponseBody$zodSchema),
-  NotFound$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  UnauthorizedError$zodSchema,
+  NotFoundError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => GetAccountantUserUnprocessableEntityResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    AccountantKeyRequiredError$zodSchema.and(
+      z.object({
+        code: z.literal("accountant_key_required"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

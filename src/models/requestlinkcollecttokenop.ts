@@ -3,12 +3,18 @@
  */
 
 import * as z from "zod";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
 import {
   RequestLinkResponse,
   RequestLinkResponse$zodSchema,
 } from "./requestlinkresponse.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type RequestLinkCollectTokenRequest = { token: string };
 
@@ -72,16 +78,16 @@ export const RequestLinkCollectTokenResponseBody$zodSchema: z.ZodType<
 }).describe("The validation error(s)");
 
 export type RequestLinkCollectTokenResponse =
-  | RateLimit
-  | InternalError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | RequestLinkResponse
   | RequestLinkCollectTokenResponseBody;
 
 export const RequestLinkCollectTokenResponse$zodSchema: z.ZodType<
   RequestLinkCollectTokenResponse
 > = z.union([
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   RequestLinkResponse$zodSchema,
   z.lazy(() => RequestLinkCollectTokenResponseBody$zodSchema),
 ]);

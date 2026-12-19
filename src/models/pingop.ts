@@ -3,8 +3,14 @@
  */
 
 import * as z from "zod";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 /**
  * Pong
@@ -17,10 +23,13 @@ export const PingResponseBody$zodSchema: z.ZodType<PingResponseBody> = z.object(
   },
 ).describe("Pong");
 
-export type PingResponse = RateLimit | InternalError | PingResponseBody;
+export type PingResponse =
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | PingResponseBody;
 
 export const PingResponse$zodSchema: z.ZodType<PingResponse> = z.union([
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => PingResponseBody$zodSchema),
 ]);
