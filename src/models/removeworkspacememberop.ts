@@ -3,79 +3,35 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
 import { DeleteResponse, DeleteResponse$zodSchema } from "./deleteresponse.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 import {
   WorkspaceMemberRemove,
   WorkspaceMemberRemove$zodSchema,
 } from "./workspacememberremove.js";
-
-export const RemoveWorkspaceMemberForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type RemoveWorkspaceMemberForbiddenStatusCode = ClosedEnum<
-  typeof RemoveWorkspaceMemberForbiddenStatusCode
->;
-
-export const RemoveWorkspaceMemberForbiddenStatusCode$zodSchema = z.literal(
-  403,
-);
-
-export const RemoveWorkspaceMemberForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type RemoveWorkspaceMemberForbiddenType = ClosedEnum<
-  typeof RemoveWorkspaceMemberForbiddenType
->;
-
-export const RemoveWorkspaceMemberForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const RemoveWorkspaceMemberForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type RemoveWorkspaceMemberForbiddenCode = ClosedEnum<
-  typeof RemoveWorkspaceMemberForbiddenCode
->;
-
-export const RemoveWorkspaceMemberForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const RemoveWorkspaceMemberStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type RemoveWorkspaceMemberStatusCode400 = ClosedEnum<
-  typeof RemoveWorkspaceMemberStatusCode400
->;
-
-export const RemoveWorkspaceMemberStatusCode400$zodSchema = z.literal(400);
-
-export const RemoveWorkspaceMemberBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type RemoveWorkspaceMemberBadRequestType = ClosedEnum<
-  typeof RemoveWorkspaceMemberBadRequestType
->;
-
-export const RemoveWorkspaceMemberBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const RemoveWorkspaceMemberCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type RemoveWorkspaceMemberCodeMissingClientID = ClosedEnum<
-  typeof RemoveWorkspaceMemberCodeMissingClientID
->;
-
-export const RemoveWorkspaceMemberCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
 
 export type RemoveWorkspaceMemberRequest = {
   id: string;
@@ -146,60 +102,56 @@ export const RemoveWorkspaceMemberUnprocessableEntityResponseBody$zodSchema:
   }).describe("Invalid id error");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type RemoveWorkspaceMemberForbiddenResponseBody = {
-  status_code: RemoveWorkspaceMemberForbiddenStatusCode;
-  type: RemoveWorkspaceMemberForbiddenType;
-  code: RemoveWorkspaceMemberForbiddenCode;
-  message: string;
-};
+export type RemoveWorkspaceMemberResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const RemoveWorkspaceMemberForbiddenResponseBody$zodSchema: z.ZodType<
-  RemoveWorkspaceMemberForbiddenResponseBody
-> = z.object({
-  code: RemoveWorkspaceMemberForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: RemoveWorkspaceMemberForbiddenStatusCode$zodSchema,
-  type: RemoveWorkspaceMemberForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type RemoveWorkspaceMemberBadRequestResponseBody = {
-  status_code: RemoveWorkspaceMemberStatusCode400;
-  type: RemoveWorkspaceMemberBadRequestType;
-  code: RemoveWorkspaceMemberCodeMissingClientID;
-  message: string;
-};
-
-export const RemoveWorkspaceMemberBadRequestResponseBody$zodSchema: z.ZodType<
-  RemoveWorkspaceMemberBadRequestResponseBody
-> = z.object({
-  code: RemoveWorkspaceMemberCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: RemoveWorkspaceMemberStatusCode400$zodSchema,
-  type: RemoveWorkspaceMemberBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const RemoveWorkspaceMemberResponseBody$zodSchema: z.ZodType<
+  RemoveWorkspaceMemberResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type RemoveWorkspaceMemberResponse =
-  | RemoveWorkspaceMemberBadRequestResponseBody
-  | AuthError
-  | RemoveWorkspaceMemberForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | DeleteResponse
-  | RemoveWorkspaceMemberUnprocessableEntityResponseBody;
+  | RemoveWorkspaceMemberUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const RemoveWorkspaceMemberResponse$zodSchema: z.ZodType<
   RemoveWorkspaceMemberResponse
 > = z.union([
-  z.lazy(() => RemoveWorkspaceMemberBadRequestResponseBody$zodSchema),
-  AuthError$zodSchema,
-  z.lazy(() => RemoveWorkspaceMemberForbiddenResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  MissingClientIdError$zodSchema,
+  UnauthorizedError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   DeleteResponse$zodSchema,
   z.lazy(() => RemoveWorkspaceMemberUnprocessableEntityResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

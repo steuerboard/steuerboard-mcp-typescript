@@ -161,20 +161,16 @@ async function $do(
     | ConnectionError
   >(
     M.json(201, InviteUserResponse$zodSchema, { key: "ClientUser" }),
-    M.json(400, InviteUserResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
+    M.json(400, InviteUserResponse$zodSchema, { key: "MissingClientIdError" }),
+    M.json(401, InviteUserResponse$zodSchema, { key: "UnauthorizedError" }),
+    M.json(403, InviteUserResponse$zodSchema, { key: "oneOf" }),
+    M.json(404, InviteUserResponse$zodSchema, { key: "NotFoundError" }),
+    M.json(409, InviteUserResponse$zodSchema, { key: "ConflictError" }),
+    M.json(422, InviteUserResponse$zodSchema, { key: "object" }),
+    M.json(429, InviteUserResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, InviteUserResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
     }),
-    M.json(401, InviteUserResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, InviteUserResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
-    }),
-    M.json(404, InviteUserResponse$zodSchema, { key: "not_found" }),
-    M.json(409, InviteUserResponse$zodSchema, { key: "conflict" }),
-    M.json(422, InviteUserResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
-    }),
-    M.json(429, InviteUserResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, InviteUserResponse$zodSchema, { key: "internal_error" }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

@@ -132,15 +132,11 @@ async function $do(
     | RequestTimeoutError
     | ConnectionError
   >(
-    M.json(200, MeResponse$zodSchema, {
-      key: "twoHundredApplicationJsonObject",
-    }),
-    M.json(401, MeResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, MeResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
-    }),
-    M.json(429, MeResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, MeResponse$zodSchema, { key: "internal_error" }),
+    M.json(200, MeResponse$zodSchema, { key: "object" }),
+    M.json(401, MeResponse$zodSchema, { key: "UnauthorizedError" }),
+    M.json(403, MeResponse$zodSchema, { key: "oneOf" }),
+    M.json(429, MeResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, MeResponse$zodSchema, { key: "UnexpectedExceptionError" }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

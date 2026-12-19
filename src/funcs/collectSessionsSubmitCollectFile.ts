@@ -12,8 +12,7 @@ import {
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
-import { pathToFunc } from "../lib/url.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -133,9 +132,14 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/collect/sessions/{token}/submit/file")(
+  const pathResult$ = encodePath(
+    "/collect/sessions/{token}/submit/file",
     pathParams$,
   );
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -203,17 +207,21 @@ async function $do(
       key: "CollectFileSubmission",
     }),
     M.json(404, SubmitCollectFileResponse$zodSchema, {
-      key: "fourHundredAndFourApplicationJsonObject",
+      key: "CollectTokenNotFoundError",
     }),
-    M.json(410, SubmitCollectFileResponse$zodSchema, { key: "bad_request" }),
+    M.json(410, SubmitCollectFileResponse$zodSchema, {
+      key: "CollectTokenExpiredError",
+    }),
     M.json(413, SubmitCollectFileResponse$zodSchema, {
-      key: "fourHundredAndThirteenApplicationJsonObject",
+      key: "PayloadTooLargeError",
     }),
-    M.json(422, SubmitCollectFileResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonOneOf",
+    M.json(422, SubmitCollectFileResponse$zodSchema, { key: "oneOf" }),
+    M.json(429, SubmitCollectFileResponse$zodSchema, {
+      key: "TooManyRequestsError",
     }),
-    M.json(429, SubmitCollectFileResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, SubmitCollectFileResponse$zodSchema, { key: "internal_error" }),
+    M.json(500, SubmitCollectFileResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
+    }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

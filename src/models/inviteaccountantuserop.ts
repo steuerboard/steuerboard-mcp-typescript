@@ -3,44 +3,33 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
 import { AccountantUser, AccountantUser$zodSchema } from "./accountantuser.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { Conflict, Conflict$zodSchema } from "./conflict.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const InviteAccountantUserStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type InviteAccountantUserStatusCode = ClosedEnum<
-  typeof InviteAccountantUserStatusCode
->;
-
-export const InviteAccountantUserStatusCode$zodSchema = z.literal(403);
-
-export const InviteAccountantUserType = {
-  AuthError: "auth_error",
-} as const;
-export type InviteAccountantUserType = ClosedEnum<
-  typeof InviteAccountantUserType
->;
-
-export const InviteAccountantUserType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const InviteAccountantUserCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type InviteAccountantUserCode = ClosedEnum<
-  typeof InviteAccountantUserCode
->;
-
-export const InviteAccountantUserCode$zodSchema = z.enum([
-  "missing_scope",
-]);
+import { ConflictError, ConflictError$zodSchema } from "./conflicterror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type InviteAccountantUserPath = string | number;
 
@@ -95,43 +84,70 @@ export const InviteAccountantUserUnprocessableEntityResponseBody$zodSchema:
   }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type InviteAccountantUserForbiddenResponseBody = {
-  status_code: InviteAccountantUserStatusCode;
-  type: InviteAccountantUserType;
-  code: InviteAccountantUserCode;
-  message: string;
-};
+export type InviteAccountantUserResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
-export const InviteAccountantUserForbiddenResponseBody$zodSchema: z.ZodType<
-  InviteAccountantUserForbiddenResponseBody
-> = z.object({
-  code: InviteAccountantUserCode$zodSchema,
-  message: z.string(),
-  status_code: InviteAccountantUserStatusCode$zodSchema,
-  type: InviteAccountantUserType$zodSchema,
-}).describe("Missing scope");
+export const InviteAccountantUserResponseBody$zodSchema: z.ZodType<
+  InviteAccountantUserResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  AccountantKeyRequiredError$zodSchema.and(
+    z.object({
+      code: z.literal("accountant_key_required"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type InviteAccountantUserResponse =
   | AccountantUser
-  | AuthError
-  | InviteAccountantUserForbiddenResponseBody
-  | NotFound
-  | Conflict
-  | RateLimit
-  | InternalError
-  | InviteAccountantUserUnprocessableEntityResponseBody;
+  | UnauthorizedError
+  | NotFoundError
+  | ConflictError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | InviteAccountantUserUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const InviteAccountantUserResponse$zodSchema: z.ZodType<
   InviteAccountantUserResponse
 > = z.union([
   AccountantUser$zodSchema,
-  AuthError$zodSchema,
-  z.lazy(() => InviteAccountantUserForbiddenResponseBody$zodSchema),
-  NotFound$zodSchema,
-  Conflict$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  UnauthorizedError$zodSchema,
+  NotFoundError$zodSchema,
+  ConflictError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => InviteAccountantUserUnprocessableEntityResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    AccountantKeyRequiredError$zodSchema.and(
+      z.object({
+        code: z.literal("accountant_key_required"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

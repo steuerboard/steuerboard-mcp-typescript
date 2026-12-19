@@ -3,8 +3,14 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { BadRequest, BadRequest$zodSchema } from "./badrequest.js";
+import {
+  CollectTokenExpiredError,
+  CollectTokenExpiredError$zodSchema,
+} from "./collecttokenexpirederror.js";
+import {
+  CollectTokenNotFoundError,
+  CollectTokenNotFoundError$zodSchema,
+} from "./collecttokennotfounderror.js";
 import {
   CompleteSessionBody,
   CompleteSessionBody$zodSchema,
@@ -13,39 +19,14 @@ import {
   CompleteSessionResponse,
   CompleteSessionResponse$zodSchema,
 } from "./completesessionresponse.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const CompleteCollectSessionStatusCode = {
-  FourHundredAndFour: 404,
-} as const;
-export type CompleteCollectSessionStatusCode = ClosedEnum<
-  typeof CompleteCollectSessionStatusCode
->;
-
-export const CompleteCollectSessionStatusCode$zodSchema = z.literal(404);
-
-export const CompleteCollectSessionType = {
-  NotFound: "not_found",
-} as const;
-export type CompleteCollectSessionType = ClosedEnum<
-  typeof CompleteCollectSessionType
->;
-
-export const CompleteCollectSessionType$zodSchema = z.enum([
-  "not_found",
-]);
-
-export const CompleteCollectSessionCode = {
-  CollectTokenNotFound: "collect_token_not_found",
-} as const;
-export type CompleteCollectSessionCode = ClosedEnum<
-  typeof CompleteCollectSessionCode
->;
-
-export const CompleteCollectSessionCode$zodSchema = z.enum([
-  "collect_token_not_found",
-]);
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type CompleteCollectSessionRequest = {
   token: string;
@@ -61,38 +42,19 @@ export const CompleteCollectSessionRequest$zodSchema: z.ZodType<
   token: z.string(),
 });
 
-/**
- * Collect session not found. The token may be invalid or revoked.
- */
-export type CompleteCollectSessionResponseBody = {
-  status_code: CompleteCollectSessionStatusCode;
-  type: CompleteCollectSessionType;
-  code: CompleteCollectSessionCode;
-  message: string;
-};
-
-export const CompleteCollectSessionResponseBody$zodSchema: z.ZodType<
-  CompleteCollectSessionResponseBody
-> = z.object({
-  code: CompleteCollectSessionCode$zodSchema,
-  message: z.string(),
-  status_code: CompleteCollectSessionStatusCode$zodSchema,
-  type: CompleteCollectSessionType$zodSchema,
-}).describe("Collect session not found. The token may be invalid or revoked.");
-
 export type CompleteCollectSessionResponse =
-  | CompleteCollectSessionResponseBody
-  | BadRequest
-  | RateLimit
-  | InternalError
+  | CollectTokenNotFoundError
+  | CollectTokenExpiredError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | CompleteSessionResponse;
 
 export const CompleteCollectSessionResponse$zodSchema: z.ZodType<
   CompleteCollectSessionResponse
 > = z.union([
-  z.lazy(() => CompleteCollectSessionResponseBody$zodSchema),
-  BadRequest$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  CollectTokenNotFoundError$zodSchema,
+  CollectTokenExpiredError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   CompleteSessionResponse$zodSchema,
 ]);
