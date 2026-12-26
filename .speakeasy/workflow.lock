@@ -1,9 +1,9 @@
-speakeasyVersion: 1.795.0
+speakeasyVersion: 1.814.8
 sources:
     Steuerboard API:
         sourceNamespace: steuerboard-api
-        sourceRevisionDigest: sha256:faa5055d44c809d5237668736876db8f1ab0166b7185cba01ec09f1045605055
-        sourceBlobDigest: sha256:8da30ef18e0ab4052e92cabf9cb028de7af6c9ea08136089f7e2898afaf0e659
+        sourceRevisionDigest: sha256:0de5e96d6de1996bad95242253fc7e957c2765ce9c5739d5571f2633a838ee07
+        sourceBlobDigest: sha256:5c3e5228593bd398e5f04cbab1fc60a3b449fe66e0d9ad54c0ef1810582dcc7b
         tags:
             - latest
             - 0.1.0
@@ -11,8 +11,8 @@ targets:
     steuerboard:
         source: Steuerboard API
         sourceNamespace: steuerboard-api
-        sourceRevisionDigest: sha256:faa5055d44c809d5237668736876db8f1ab0166b7185cba01ec09f1045605055
-        sourceBlobDigest: sha256:8da30ef18e0ab4052e92cabf9cb028de7af6c9ea08136089f7e2898afaf0e659
+        sourceRevisionDigest: sha256:0de5e96d6de1996bad95242253fc7e957c2765ce9c5739d5571f2633a838ee07
+        sourceBlobDigest: sha256:5c3e5228593bd398e5f04cbab1fc60a3b449fe66e0d9ad54c0ef1810582dcc7b
 workflow:
     workflowVersion: 1.0.0
     speakeasyVersion: latest

@@ -3,47 +3,37 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
 import { AccountantUser, AccountantUser$zodSchema } from "./accountantuser.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import { ConflictError, ConflictError$zodSchema } from "./conflicterror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 import {
   UpdateAccountantUser,
   UpdateAccountantUser$zodSchema,
 } from "./updateaccountantuser.js";
-
-export const UpdateAccountantUserStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type UpdateAccountantUserStatusCode = ClosedEnum<
-  typeof UpdateAccountantUserStatusCode
->;
-
-export const UpdateAccountantUserStatusCode$zodSchema = z.literal(403);
-
-export const UpdateAccountantUserType = {
-  AuthError: "auth_error",
-} as const;
-export type UpdateAccountantUserType = ClosedEnum<
-  typeof UpdateAccountantUserType
->;
-
-export const UpdateAccountantUserType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const UpdateAccountantUserCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type UpdateAccountantUserCode = ClosedEnum<
-  typeof UpdateAccountantUserCode
->;
-
-export const UpdateAccountantUserCode$zodSchema = z.enum([
-  "missing_scope",
-]);
 
 export type UpdateAccountantUserRequest = {
   id: string;
@@ -162,43 +152,54 @@ export const UpdateAccountantUserResponseBody1$zodSchema: z.ZodType<
 /**
  * The validation error(s)
  */
-export type UpdateAccountantUserResponseBody =
+export type UpdateAccountantUserUnprocessableEntityResponseBody =
   | UpdateAccountantUserResponseBody1
   | UpdateAccountantUserResponseBody2;
 
-export const UpdateAccountantUserResponseBody$zodSchema: z.ZodType<
-  UpdateAccountantUserResponseBody
-> = z.union([
-  z.lazy(() => UpdateAccountantUserResponseBody1$zodSchema),
-  z.lazy(() => UpdateAccountantUserResponseBody2$zodSchema),
-]).describe("The validation error(s)");
+export const UpdateAccountantUserUnprocessableEntityResponseBody$zodSchema:
+  z.ZodType<UpdateAccountantUserUnprocessableEntityResponseBody> = z.union([
+    z.lazy(() => UpdateAccountantUserResponseBody1$zodSchema),
+    z.lazy(() => UpdateAccountantUserResponseBody2$zodSchema),
+  ]).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type UpdateAccountantUserForbiddenResponseBody = {
-  status_code: UpdateAccountantUserStatusCode;
-  type: UpdateAccountantUserType;
-  code: UpdateAccountantUserCode;
-  message: string;
-};
+export type UpdateAccountantUserForbiddenResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const UpdateAccountantUserForbiddenResponseBody$zodSchema: z.ZodType<
   UpdateAccountantUserForbiddenResponseBody
-> = z.object({
-  code: UpdateAccountantUserCode$zodSchema,
-  message: z.string(),
-  status_code: UpdateAccountantUserStatusCode$zodSchema,
-  type: UpdateAccountantUserType$zodSchema,
-}).describe("Missing scope");
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  AccountantKeyRequiredError$zodSchema.and(
+    z.object({
+      code: z.literal("accountant_key_required"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type UpdateAccountantUserResponse =
   | AccountantUser
-  | AuthError
-  | UpdateAccountantUserForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
+  | UnauthorizedError
+  | NotFoundError
+  | ConflictError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" })
   | UpdateAccountantUserResponseBody1
   | UpdateAccountantUserResponseBody2;
 
@@ -206,11 +207,28 @@ export const UpdateAccountantUserResponse$zodSchema: z.ZodType<
   UpdateAccountantUserResponse
 > = z.union([
   AccountantUser$zodSchema,
-  AuthError$zodSchema,
-  z.lazy(() => UpdateAccountantUserForbiddenResponseBody$zodSchema),
-  NotFound$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  UnauthorizedError$zodSchema,
+  NotFoundError$zodSchema,
+  ConflictError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    AccountantKeyRequiredError$zodSchema.and(
+      z.object({
+        code: z.literal("accountant_key_required"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
   z.union([
     z.lazy(() => UpdateAccountantUserResponseBody1$zodSchema),
     z.lazy(() => UpdateAccountantUserResponseBody2$zodSchema),

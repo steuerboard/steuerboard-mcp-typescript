@@ -7,9 +7,8 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import {
   DeleteUserRequest,
   DeleteUserRequest$zodSchema,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/users/{id}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/users/{id}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -167,19 +168,19 @@ async function $do(
     | ConnectionError
   >(
     M.json(200, DeleteUserResponse$zodSchema, { key: "DeleteResponse" }),
-    M.json(400, DeleteUserResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
-    }),
-    M.json(401, DeleteUserResponse$zodSchema, { key: "auth_error" }),
+    M.json(400, DeleteUserResponse$zodSchema, { key: "MissingClientIdError" }),
+    M.json(401, DeleteUserResponse$zodSchema, { key: "UnauthorizedError" }),
     M.json(403, DeleteUserResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+      key: "fourHundredAndThreeApplicationJsonOneOf",
     }),
-    M.json(404, DeleteUserResponse$zodSchema, { key: "not_found" }),
+    M.json(404, DeleteUserResponse$zodSchema, { key: "NotFoundError" }),
     M.json(422, DeleteUserResponse$zodSchema, {
       key: "fourHundredAndTwentyTwoApplicationJsonOneOf",
     }),
-    M.json(429, DeleteUserResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, DeleteUserResponse$zodSchema, { key: "internal_error" }),
+    M.json(429, DeleteUserResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, DeleteUserResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
+    }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

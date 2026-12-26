@@ -3,45 +3,26 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { BadRequest, BadRequest$zodSchema } from "./badrequest.js";
 import {
   CollectSessionByToken,
   CollectSessionByToken$zodSchema,
 } from "./collectsessionbytoken.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const GetcollectSessionByTokenStatusCode = {
-  FourHundredAndFour: 404,
-} as const;
-export type GetcollectSessionByTokenStatusCode = ClosedEnum<
-  typeof GetcollectSessionByTokenStatusCode
->;
-
-export const GetcollectSessionByTokenStatusCode$zodSchema = z.literal(404);
-
-export const GetcollectSessionByTokenType = {
-  NotFound: "not_found",
-} as const;
-export type GetcollectSessionByTokenType = ClosedEnum<
-  typeof GetcollectSessionByTokenType
->;
-
-export const GetcollectSessionByTokenType$zodSchema = z.enum([
-  "not_found",
-]);
-
-export const GetcollectSessionByTokenCode = {
-  CollectTokenNotFound: "collect_token_not_found",
-} as const;
-export type GetcollectSessionByTokenCode = ClosedEnum<
-  typeof GetcollectSessionByTokenCode
->;
-
-export const GetcollectSessionByTokenCode$zodSchema = z.enum([
-  "collect_token_not_found",
-]);
+import {
+  CollectTokenExpiredError,
+  CollectTokenExpiredError$zodSchema,
+} from "./collecttokenexpirederror.js";
+import {
+  CollectTokenNotFoundError,
+  CollectTokenNotFoundError$zodSchema,
+} from "./collecttokennotfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type GetcollectSessionByTokenRequest = { token: string };
 
@@ -92,55 +73,33 @@ export const GetcollectSessionByTokenError$zodSchema: z.ZodType<
 /**
  * The validation error(s)
  */
-export type GetcollectSessionByTokenUnprocessableEntityResponseBody = {
+export type GetcollectSessionByTokenResponseBody = {
   success: boolean;
   error: GetcollectSessionByTokenError;
 };
 
-export const GetcollectSessionByTokenUnprocessableEntityResponseBody$zodSchema:
-  z.ZodType<GetcollectSessionByTokenUnprocessableEntityResponseBody> = z.object(
-    {
-      error: z.lazy(() => GetcollectSessionByTokenError$zodSchema),
-      success: z.boolean(),
-    },
-  ).describe("The validation error(s)");
-
-/**
- * Collect session not found. The token may be invalid or revoked.
- */
-export type GetcollectSessionByTokenNotFoundResponseBody = {
-  status_code: GetcollectSessionByTokenStatusCode;
-  type: GetcollectSessionByTokenType;
-  code: GetcollectSessionByTokenCode;
-  message: string;
-};
-
-export const GetcollectSessionByTokenNotFoundResponseBody$zodSchema: z.ZodType<
-  GetcollectSessionByTokenNotFoundResponseBody
+export const GetcollectSessionByTokenResponseBody$zodSchema: z.ZodType<
+  GetcollectSessionByTokenResponseBody
 > = z.object({
-  code: GetcollectSessionByTokenCode$zodSchema,
-  message: z.string(),
-  status_code: GetcollectSessionByTokenStatusCode$zodSchema,
-  type: GetcollectSessionByTokenType$zodSchema,
-}).describe("Collect session not found. The token may be invalid or revoked.");
+  error: z.lazy(() => GetcollectSessionByTokenError$zodSchema),
+  success: z.boolean(),
+}).describe("The validation error(s)");
 
 export type GetcollectSessionByTokenResponse =
   | CollectSessionByToken
-  | GetcollectSessionByTokenNotFoundResponseBody
-  | BadRequest
-  | RateLimit
-  | InternalError
-  | GetcollectSessionByTokenUnprocessableEntityResponseBody;
+  | CollectTokenNotFoundError
+  | CollectTokenExpiredError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | GetcollectSessionByTokenResponseBody;
 
 export const GetcollectSessionByTokenResponse$zodSchema: z.ZodType<
   GetcollectSessionByTokenResponse
 > = z.union([
   CollectSessionByToken$zodSchema,
-  z.lazy(() => GetcollectSessionByTokenNotFoundResponseBody$zodSchema),
-  BadRequest$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
-  z.lazy(() =>
-    GetcollectSessionByTokenUnprocessableEntityResponseBody$zodSchema
-  ),
+  CollectTokenNotFoundError$zodSchema,
+  CollectTokenExpiredError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
+  z.lazy(() => GetcollectSessionByTokenResponseBody$zodSchema),
 ]);
