@@ -7,9 +7,8 @@ import { encodeJSON, encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/workspaces/{id}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/workspaces/{id}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     "Content-Type": "application/json",
@@ -169,18 +170,24 @@ async function $do(
   >(
     M.json(200, UpdateWorkspaceResponse$zodSchema, { key: "Workspace" }),
     M.json(400, UpdateWorkspaceResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
+      key: "MissingClientIdError",
     }),
-    M.json(401, UpdateWorkspaceResponse$zodSchema, { key: "auth_error" }),
+    M.json(401, UpdateWorkspaceResponse$zodSchema, {
+      key: "UnauthorizedError",
+    }),
     M.json(403, UpdateWorkspaceResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+      key: "fourHundredAndThreeApplicationJsonOneOf",
     }),
-    M.json(404, UpdateWorkspaceResponse$zodSchema, { key: "not_found" }),
+    M.json(404, UpdateWorkspaceResponse$zodSchema, { key: "NotFoundError" }),
     M.json(422, UpdateWorkspaceResponse$zodSchema, {
       key: "fourHundredAndTwentyTwoApplicationJsonOneOf",
     }),
-    M.json(429, UpdateWorkspaceResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, UpdateWorkspaceResponse$zodSchema, { key: "internal_error" }),
+    M.json(429, UpdateWorkspaceResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
+    M.json(500, UpdateWorkspaceResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
+    }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

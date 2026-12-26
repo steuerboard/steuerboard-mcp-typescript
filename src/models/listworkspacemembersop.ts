@@ -3,76 +3,34 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 import {
   WorkspaceMember,
   WorkspaceMember$zodSchema,
 } from "./workspacemember.js";
-
-export const ListWorkspaceMembersForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type ListWorkspaceMembersForbiddenStatusCode = ClosedEnum<
-  typeof ListWorkspaceMembersForbiddenStatusCode
->;
-
-export const ListWorkspaceMembersForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const ListWorkspaceMembersForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type ListWorkspaceMembersForbiddenType = ClosedEnum<
-  typeof ListWorkspaceMembersForbiddenType
->;
-
-export const ListWorkspaceMembersForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const ListWorkspaceMembersForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type ListWorkspaceMembersForbiddenCode = ClosedEnum<
-  typeof ListWorkspaceMembersForbiddenCode
->;
-
-export const ListWorkspaceMembersForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const ListWorkspaceMembersStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type ListWorkspaceMembersStatusCode400 = ClosedEnum<
-  typeof ListWorkspaceMembersStatusCode400
->;
-
-export const ListWorkspaceMembersStatusCode400$zodSchema = z.literal(400);
-
-export const ListWorkspaceMembersBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type ListWorkspaceMembersBadRequestType = ClosedEnum<
-  typeof ListWorkspaceMembersBadRequestType
->;
-
-export const ListWorkspaceMembersBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const ListWorkspaceMembersCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type ListWorkspaceMembersCodeMissingClientID = ClosedEnum<
-  typeof ListWorkspaceMembersCodeMissingClientID
->;
-
-export const ListWorkspaceMembersCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
 
 export type ListWorkspaceMembersRequest = { id: string; xClientId: string };
 
@@ -136,60 +94,56 @@ export const ListWorkspaceMembersUnprocessableEntityResponseBody$zodSchema:
   }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type ListWorkspaceMembersForbiddenResponseBody = {
-  status_code: ListWorkspaceMembersForbiddenStatusCode;
-  type: ListWorkspaceMembersForbiddenType;
-  code: ListWorkspaceMembersForbiddenCode;
-  message: string;
-};
+export type ListWorkspaceMembersResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const ListWorkspaceMembersForbiddenResponseBody$zodSchema: z.ZodType<
-  ListWorkspaceMembersForbiddenResponseBody
-> = z.object({
-  code: ListWorkspaceMembersForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: ListWorkspaceMembersForbiddenStatusCode$zodSchema,
-  type: ListWorkspaceMembersForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type ListWorkspaceMembersBadRequestResponseBody = {
-  status_code: ListWorkspaceMembersStatusCode400;
-  type: ListWorkspaceMembersBadRequestType;
-  code: ListWorkspaceMembersCodeMissingClientID;
-  message: string;
-};
-
-export const ListWorkspaceMembersBadRequestResponseBody$zodSchema: z.ZodType<
-  ListWorkspaceMembersBadRequestResponseBody
-> = z.object({
-  code: ListWorkspaceMembersCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: ListWorkspaceMembersStatusCode400$zodSchema,
-  type: ListWorkspaceMembersBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const ListWorkspaceMembersResponseBody$zodSchema: z.ZodType<
+  ListWorkspaceMembersResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type ListWorkspaceMembersResponse =
-  | ListWorkspaceMembersBadRequestResponseBody
-  | AuthError
-  | ListWorkspaceMembersForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | ListWorkspaceMembersUnprocessableEntityResponseBody
-  | Array<WorkspaceMember>;
+  | Array<WorkspaceMember>
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const ListWorkspaceMembersResponse$zodSchema: z.ZodType<
   ListWorkspaceMembersResponse
 > = z.union([
-  z.lazy(() => ListWorkspaceMembersBadRequestResponseBody$zodSchema),
-  AuthError$zodSchema,
-  z.lazy(() => ListWorkspaceMembersForbiddenResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  MissingClientIdError$zodSchema,
+  UnauthorizedError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => ListWorkspaceMembersUnprocessableEntityResponseBody$zodSchema),
   z.array(WorkspaceMember$zodSchema).describe("Workspace members"),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

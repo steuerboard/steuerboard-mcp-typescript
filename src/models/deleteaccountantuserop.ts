@@ -3,44 +3,33 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { Conflict, Conflict$zodSchema } from "./conflict.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
+import { ConflictError, ConflictError$zodSchema } from "./conflicterror.js";
 import { DeleteResponse, DeleteResponse$zodSchema } from "./deleteresponse.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const DeleteAccountantUserStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type DeleteAccountantUserStatusCode = ClosedEnum<
-  typeof DeleteAccountantUserStatusCode
->;
-
-export const DeleteAccountantUserStatusCode$zodSchema = z.literal(403);
-
-export const DeleteAccountantUserType = {
-  AuthError: "auth_error",
-} as const;
-export type DeleteAccountantUserType = ClosedEnum<
-  typeof DeleteAccountantUserType
->;
-
-export const DeleteAccountantUserType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const DeleteAccountantUserCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type DeleteAccountantUserCode = ClosedEnum<
-  typeof DeleteAccountantUserCode
->;
-
-export const DeleteAccountantUserCode$zodSchema = z.enum([
-  "missing_scope",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type DeleteAccountantUserRequest = { id: string };
 
@@ -51,41 +40,68 @@ export const DeleteAccountantUserRequest$zodSchema: z.ZodType<
 });
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type DeleteAccountantUserResponseBody = {
-  status_code: DeleteAccountantUserStatusCode;
-  type: DeleteAccountantUserType;
-  code: DeleteAccountantUserCode;
-  message: string;
-};
+export type DeleteAccountantUserResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const DeleteAccountantUserResponseBody$zodSchema: z.ZodType<
   DeleteAccountantUserResponseBody
-> = z.object({
-  code: DeleteAccountantUserCode$zodSchema,
-  message: z.string(),
-  status_code: DeleteAccountantUserStatusCode$zodSchema,
-  type: DeleteAccountantUserType$zodSchema,
-}).describe("Missing scope");
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  AccountantKeyRequiredError$zodSchema.and(
+    z.object({
+      code: z.literal("accountant_key_required"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type DeleteAccountantUserResponse =
-  | AuthError
-  | DeleteAccountantUserResponseBody
-  | NotFound
-  | Conflict
-  | RateLimit
-  | InternalError
-  | DeleteResponse;
+  | UnauthorizedError
+  | NotFoundError
+  | ConflictError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | DeleteResponse
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const DeleteAccountantUserResponse$zodSchema: z.ZodType<
   DeleteAccountantUserResponse
 > = z.union([
-  AuthError$zodSchema,
-  z.lazy(() => DeleteAccountantUserResponseBody$zodSchema),
-  NotFound$zodSchema,
-  Conflict$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  UnauthorizedError$zodSchema,
+  NotFoundError$zodSchema,
+  ConflictError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   DeleteResponse$zodSchema,
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    AccountantKeyRequiredError$zodSchema.and(
+      z.object({
+        code: z.literal("accountant_key_required"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

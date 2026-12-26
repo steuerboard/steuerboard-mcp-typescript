@@ -3,74 +3,32 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 import { Workspace, Workspace$zodSchema } from "./workspace.js";
-
-export const GetWorkspaceForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type GetWorkspaceForbiddenStatusCode = ClosedEnum<
-  typeof GetWorkspaceForbiddenStatusCode
->;
-
-export const GetWorkspaceForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const GetWorkspaceForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type GetWorkspaceForbiddenType = ClosedEnum<
-  typeof GetWorkspaceForbiddenType
->;
-
-export const GetWorkspaceForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const GetWorkspaceForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type GetWorkspaceForbiddenCode = ClosedEnum<
-  typeof GetWorkspaceForbiddenCode
->;
-
-export const GetWorkspaceForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const GetWorkspaceStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type GetWorkspaceStatusCode400 = ClosedEnum<
-  typeof GetWorkspaceStatusCode400
->;
-
-export const GetWorkspaceStatusCode400$zodSchema = z.literal(400);
-
-export const GetWorkspaceBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type GetWorkspaceBadRequestType = ClosedEnum<
-  typeof GetWorkspaceBadRequestType
->;
-
-export const GetWorkspaceBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const GetWorkspaceCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type GetWorkspaceCodeMissingClientID = ClosedEnum<
-  typeof GetWorkspaceCodeMissingClientID
->;
-
-export const GetWorkspaceCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
 
 export type GetWorkspaceRequest = { id: string; xClientId: string };
 
@@ -130,61 +88,57 @@ export const GetWorkspaceUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("Invalid id error");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type GetWorkspaceForbiddenResponseBody = {
-  status_code: GetWorkspaceForbiddenStatusCode;
-  type: GetWorkspaceForbiddenType;
-  code: GetWorkspaceForbiddenCode;
-  message: string;
-};
+export type GetWorkspaceResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const GetWorkspaceForbiddenResponseBody$zodSchema: z.ZodType<
-  GetWorkspaceForbiddenResponseBody
-> = z.object({
-  code: GetWorkspaceForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: GetWorkspaceForbiddenStatusCode$zodSchema,
-  type: GetWorkspaceForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type GetWorkspaceBadRequestResponseBody = {
-  status_code: GetWorkspaceStatusCode400;
-  type: GetWorkspaceBadRequestType;
-  code: GetWorkspaceCodeMissingClientID;
-  message: string;
-};
-
-export const GetWorkspaceBadRequestResponseBody$zodSchema: z.ZodType<
-  GetWorkspaceBadRequestResponseBody
-> = z.object({
-  code: GetWorkspaceCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: GetWorkspaceStatusCode400$zodSchema,
-  type: GetWorkspaceBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const GetWorkspaceResponseBody$zodSchema: z.ZodType<
+  GetWorkspaceResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type GetWorkspaceResponse =
   | Workspace
-  | GetWorkspaceBadRequestResponseBody
-  | AuthError
-  | GetWorkspaceForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
-  | GetWorkspaceUnprocessableEntityResponseBody;
+  | MissingClientIdError
+  | UnauthorizedError
+  | NotFoundError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | GetWorkspaceUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const GetWorkspaceResponse$zodSchema: z.ZodType<GetWorkspaceResponse> = z
   .union([
     Workspace$zodSchema,
-    z.lazy(() => GetWorkspaceBadRequestResponseBody$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => GetWorkspaceForbiddenResponseBody$zodSchema),
-    NotFound$zodSchema,
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    NotFoundError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     z.lazy(() => GetWorkspaceUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

@@ -3,66 +3,32 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
 import { Task, Task$zodSchema } from "./task.js";
-
-export const GetTaskForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type GetTaskForbiddenStatusCode = ClosedEnum<
-  typeof GetTaskForbiddenStatusCode
->;
-
-export const GetTaskForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const GetTaskForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type GetTaskForbiddenType = ClosedEnum<typeof GetTaskForbiddenType>;
-
-export const GetTaskForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const GetTaskForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type GetTaskForbiddenCode = ClosedEnum<typeof GetTaskForbiddenCode>;
-
-export const GetTaskForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const GetTaskStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type GetTaskStatusCode400 = ClosedEnum<typeof GetTaskStatusCode400>;
-
-export const GetTaskStatusCode400$zodSchema = z.literal(400);
-
-export const GetTaskBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type GetTaskBadRequestType = ClosedEnum<typeof GetTaskBadRequestType>;
-
-export const GetTaskBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const GetTaskCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type GetTaskCodeMissingClientID = ClosedEnum<
-  typeof GetTaskCodeMissingClientID
->;
-
-export const GetTaskCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type GetTaskRequest = { id: string; xClientId: string };
 
@@ -116,60 +82,55 @@ export const GetTaskUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("Invalid id error");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type GetTaskForbiddenResponseBody = {
-  status_code: GetTaskForbiddenStatusCode;
-  type: GetTaskForbiddenType;
-  code: GetTaskForbiddenCode;
-  message: string;
-};
+export type GetTaskResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const GetTaskForbiddenResponseBody$zodSchema: z.ZodType<
-  GetTaskForbiddenResponseBody
-> = z.object({
-  code: GetTaskForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: GetTaskForbiddenStatusCode$zodSchema,
-  type: GetTaskForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type GetTaskBadRequestResponseBody = {
-  status_code: GetTaskStatusCode400;
-  type: GetTaskBadRequestType;
-  code: GetTaskCodeMissingClientID;
-  message: string;
-};
-
-export const GetTaskBadRequestResponseBody$zodSchema: z.ZodType<
-  GetTaskBadRequestResponseBody
-> = z.object({
-  code: GetTaskCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: GetTaskStatusCode400$zodSchema,
-  type: GetTaskBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const GetTaskResponseBody$zodSchema: z.ZodType<GetTaskResponseBody> = z
+  .union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]).describe("Forbidden");
 
 export type GetTaskResponse =
   | Task
-  | GetTaskBadRequestResponseBody
-  | AuthError
-  | GetTaskForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
-  | GetTaskUnprocessableEntityResponseBody;
+  | MissingClientIdError
+  | UnauthorizedError
+  | NotFoundError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | GetTaskUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const GetTaskResponse$zodSchema: z.ZodType<GetTaskResponse> = z.union([
   Task$zodSchema,
-  z.lazy(() => GetTaskBadRequestResponseBody$zodSchema),
-  AuthError$zodSchema,
-  z.lazy(() => GetTaskForbiddenResponseBody$zodSchema),
-  NotFound$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  MissingClientIdError$zodSchema,
+  UnauthorizedError$zodSchema,
+  NotFoundError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => GetTaskUnprocessableEntityResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

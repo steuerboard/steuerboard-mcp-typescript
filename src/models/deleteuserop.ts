@@ -3,74 +3,32 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
 import { DeleteResponse, DeleteResponse$zodSchema } from "./deleteresponse.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const DeleteUserForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type DeleteUserForbiddenStatusCode = ClosedEnum<
-  typeof DeleteUserForbiddenStatusCode
->;
-
-export const DeleteUserForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const DeleteUserForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type DeleteUserForbiddenType = ClosedEnum<
-  typeof DeleteUserForbiddenType
->;
-
-export const DeleteUserForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const DeleteUserForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type DeleteUserForbiddenCode = ClosedEnum<
-  typeof DeleteUserForbiddenCode
->;
-
-export const DeleteUserForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const DeleteUserStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type DeleteUserStatusCode400 = ClosedEnum<
-  typeof DeleteUserStatusCode400
->;
-
-export const DeleteUserStatusCode400$zodSchema = z.literal(400);
-
-export const DeleteUserBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type DeleteUserBadRequestType = ClosedEnum<
-  typeof DeleteUserBadRequestType
->;
-
-export const DeleteUserBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const DeleteUserCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type DeleteUserCodeMissingClientID = ClosedEnum<
-  typeof DeleteUserCodeMissingClientID
->;
-
-export const DeleteUserCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type DeleteUserRequest = { id: string; xClientId: string };
 
@@ -179,75 +137,71 @@ export const DeleteUserResponseBody1$zodSchema: z.ZodType<
 /**
  * The validation error(s)
  */
-export type DeleteUserResponseBody =
+export type DeleteUserUnprocessableEntityResponseBody =
   | DeleteUserResponseBody1
   | DeleteUserResponseBody2;
 
-export const DeleteUserResponseBody$zodSchema: z.ZodType<
-  DeleteUserResponseBody
+export const DeleteUserUnprocessableEntityResponseBody$zodSchema: z.ZodType<
+  DeleteUserUnprocessableEntityResponseBody
 > = z.union([
   z.lazy(() => DeleteUserResponseBody1$zodSchema),
   z.lazy(() => DeleteUserResponseBody2$zodSchema),
 ]).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type DeleteUserForbiddenResponseBody = {
-  status_code: DeleteUserForbiddenStatusCode;
-  type: DeleteUserForbiddenType;
-  code: DeleteUserForbiddenCode;
-  message: string;
-};
+export type DeleteUserForbiddenResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const DeleteUserForbiddenResponseBody$zodSchema: z.ZodType<
   DeleteUserForbiddenResponseBody
-> = z.object({
-  code: DeleteUserForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: DeleteUserForbiddenStatusCode$zodSchema,
-  type: DeleteUserForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type DeleteUserBadRequestResponseBody = {
-  status_code: DeleteUserStatusCode400;
-  type: DeleteUserBadRequestType;
-  code: DeleteUserCodeMissingClientID;
-  message: string;
-};
-
-export const DeleteUserBadRequestResponseBody$zodSchema: z.ZodType<
-  DeleteUserBadRequestResponseBody
-> = z.object({
-  code: DeleteUserCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: DeleteUserStatusCode400$zodSchema,
-  type: DeleteUserBadRequestType$zodSchema,
-}).describe("Missing client ID");
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type DeleteUserResponse =
-  | DeleteUserBadRequestResponseBody
-  | AuthError
-  | DeleteUserForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | NotFoundError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | DeleteResponse
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
   | DeleteUserResponseBody1
   | DeleteUserResponseBody2;
 
 export const DeleteUserResponse$zodSchema: z.ZodType<DeleteUserResponse> = z
   .union([
-    z.lazy(() => DeleteUserBadRequestResponseBody$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => DeleteUserForbiddenResponseBody$zodSchema),
-    NotFound$zodSchema,
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    NotFoundError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     DeleteResponse$zodSchema,
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
     z.union([
       z.lazy(() => DeleteUserResponseBody1$zodSchema),
       z.lazy(() => DeleteUserResponseBody2$zodSchema),

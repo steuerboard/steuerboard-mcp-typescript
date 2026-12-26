@@ -7,9 +7,8 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/admin/clients/{id}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/admin/clients/{id}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -163,16 +164,14 @@ async function $do(
     | ConnectionError
   >(
     M.json(200, GetClientResponse$zodSchema, { key: "Client" }),
-    M.json(401, GetClientResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, GetClientResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+    M.json(401, GetClientResponse$zodSchema, { key: "UnauthorizedError" }),
+    M.json(403, GetClientResponse$zodSchema, { key: "oneOf" }),
+    M.json(404, GetClientResponse$zodSchema, { key: "NotFoundError" }),
+    M.json(422, GetClientResponse$zodSchema, { key: "object" }),
+    M.json(429, GetClientResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, GetClientResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
     }),
-    M.json(404, GetClientResponse$zodSchema, { key: "not_found" }),
-    M.json(422, GetClientResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
-    }),
-    M.json(429, GetClientResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, GetClientResponse$zodSchema, { key: "internal_error" }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

@@ -7,9 +7,8 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import {
   DeleteAccountantUserRequest,
   DeleteAccountantUserRequest$zodSchema,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/admin/users/{id}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/admin/users/{id}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -165,13 +166,21 @@ async function $do(
     M.json(200, DeleteAccountantUserResponse$zodSchema, {
       key: "DeleteResponse",
     }),
-    M.json(401, DeleteAccountantUserResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, DeleteAccountantUserResponse$zodSchema, { key: "object" }),
-    M.json(404, DeleteAccountantUserResponse$zodSchema, { key: "not_found" }),
-    M.json(409, DeleteAccountantUserResponse$zodSchema, { key: "conflict" }),
-    M.json(429, DeleteAccountantUserResponse$zodSchema, { key: "rate_limit" }),
+    M.json(401, DeleteAccountantUserResponse$zodSchema, {
+      key: "UnauthorizedError",
+    }),
+    M.json(403, DeleteAccountantUserResponse$zodSchema, { key: "oneOf" }),
+    M.json(404, DeleteAccountantUserResponse$zodSchema, {
+      key: "NotFoundError",
+    }),
+    M.json(409, DeleteAccountantUserResponse$zodSchema, {
+      key: "ConflictError",
+    }),
+    M.json(429, DeleteAccountantUserResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
     M.json(500, DeleteAccountantUserResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 
