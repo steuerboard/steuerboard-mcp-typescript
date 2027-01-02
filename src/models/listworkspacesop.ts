@@ -3,76 +3,34 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
 import {
   PaginatedWorkspaces,
   PaginatedWorkspaces$zodSchema,
 } from "./paginatedworkspaces.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const ListWorkspacesForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type ListWorkspacesForbiddenStatusCode = ClosedEnum<
-  typeof ListWorkspacesForbiddenStatusCode
->;
-
-export const ListWorkspacesForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const ListWorkspacesForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type ListWorkspacesForbiddenType = ClosedEnum<
-  typeof ListWorkspacesForbiddenType
->;
-
-export const ListWorkspacesForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const ListWorkspacesForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type ListWorkspacesForbiddenCode = ClosedEnum<
-  typeof ListWorkspacesForbiddenCode
->;
-
-export const ListWorkspacesForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const ListWorkspacesStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type ListWorkspacesStatusCode400 = ClosedEnum<
-  typeof ListWorkspacesStatusCode400
->;
-
-export const ListWorkspacesStatusCode400$zodSchema = z.literal(400);
-
-export const ListWorkspacesBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type ListWorkspacesBadRequestType = ClosedEnum<
-  typeof ListWorkspacesBadRequestType
->;
-
-export const ListWorkspacesBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const ListWorkspacesCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type ListWorkspacesCodeMissingClientID = ClosedEnum<
-  typeof ListWorkspacesCodeMissingClientID
->;
-
-export const ListWorkspacesCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type ListWorkspacesRequest = {
   limit?: number | undefined;
@@ -138,60 +96,56 @@ export const ListWorkspacesUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type ListWorkspacesForbiddenResponseBody = {
-  status_code: ListWorkspacesForbiddenStatusCode;
-  type: ListWorkspacesForbiddenType;
-  code: ListWorkspacesForbiddenCode;
-  message: string;
-};
+export type ListWorkspacesResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const ListWorkspacesForbiddenResponseBody$zodSchema: z.ZodType<
-  ListWorkspacesForbiddenResponseBody
-> = z.object({
-  code: ListWorkspacesForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: ListWorkspacesForbiddenStatusCode$zodSchema,
-  type: ListWorkspacesForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type ListWorkspacesBadRequestResponseBody = {
-  status_code: ListWorkspacesStatusCode400;
-  type: ListWorkspacesBadRequestType;
-  code: ListWorkspacesCodeMissingClientID;
-  message: string;
-};
-
-export const ListWorkspacesBadRequestResponseBody$zodSchema: z.ZodType<
-  ListWorkspacesBadRequestResponseBody
-> = z.object({
-  code: ListWorkspacesCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: ListWorkspacesStatusCode400$zodSchema,
-  type: ListWorkspacesBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const ListWorkspacesResponseBody$zodSchema: z.ZodType<
+  ListWorkspacesResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type ListWorkspacesResponse =
-  | ListWorkspacesBadRequestResponseBody
-  | AuthError
-  | ListWorkspacesForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | PaginatedWorkspaces
-  | ListWorkspacesUnprocessableEntityResponseBody;
+  | ListWorkspacesUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const ListWorkspacesResponse$zodSchema: z.ZodType<
   ListWorkspacesResponse
 > = z.union([
-  z.lazy(() => ListWorkspacesBadRequestResponseBody$zodSchema),
-  AuthError$zodSchema,
-  z.lazy(() => ListWorkspacesForbiddenResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  MissingClientIdError$zodSchema,
+  UnauthorizedError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   PaginatedWorkspaces$zodSchema,
   z.lazy(() => ListWorkspacesUnprocessableEntityResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

@@ -3,74 +3,32 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
 import { DeleteResponse, DeleteResponse$zodSchema } from "./deleteresponse.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const DeleteFileForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type DeleteFileForbiddenStatusCode = ClosedEnum<
-  typeof DeleteFileForbiddenStatusCode
->;
-
-export const DeleteFileForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const DeleteFileForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type DeleteFileForbiddenType = ClosedEnum<
-  typeof DeleteFileForbiddenType
->;
-
-export const DeleteFileForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const DeleteFileForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type DeleteFileForbiddenCode = ClosedEnum<
-  typeof DeleteFileForbiddenCode
->;
-
-export const DeleteFileForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const DeleteFileStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type DeleteFileStatusCode400 = ClosedEnum<
-  typeof DeleteFileStatusCode400
->;
-
-export const DeleteFileStatusCode400$zodSchema = z.literal(400);
-
-export const DeleteFileBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type DeleteFileBadRequestType = ClosedEnum<
-  typeof DeleteFileBadRequestType
->;
-
-export const DeleteFileBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const DeleteFileCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type DeleteFileCodeMissingClientID = ClosedEnum<
-  typeof DeleteFileCodeMissingClientID
->;
-
-export const DeleteFileCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type DeleteFileRequest = { id: string; xClientId: string };
 
@@ -125,61 +83,57 @@ export const DeleteFileUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("Invalid id error");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type DeleteFileForbiddenResponseBody = {
-  status_code: DeleteFileForbiddenStatusCode;
-  type: DeleteFileForbiddenType;
-  code: DeleteFileForbiddenCode;
-  message: string;
-};
+export type DeleteFileResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const DeleteFileForbiddenResponseBody$zodSchema: z.ZodType<
-  DeleteFileForbiddenResponseBody
-> = z.object({
-  code: DeleteFileForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: DeleteFileForbiddenStatusCode$zodSchema,
-  type: DeleteFileForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type DeleteFileBadRequestResponseBody = {
-  status_code: DeleteFileStatusCode400;
-  type: DeleteFileBadRequestType;
-  code: DeleteFileCodeMissingClientID;
-  message: string;
-};
-
-export const DeleteFileBadRequestResponseBody$zodSchema: z.ZodType<
-  DeleteFileBadRequestResponseBody
-> = z.object({
-  code: DeleteFileCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: DeleteFileStatusCode400$zodSchema,
-  type: DeleteFileBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const DeleteFileResponseBody$zodSchema: z.ZodType<
+  DeleteFileResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type DeleteFileResponse =
-  | DeleteFileBadRequestResponseBody
-  | AuthError
-  | DeleteFileForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | NotFoundError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | DeleteResponse
-  | DeleteFileUnprocessableEntityResponseBody;
+  | DeleteFileUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const DeleteFileResponse$zodSchema: z.ZodType<DeleteFileResponse> = z
   .union([
-    z.lazy(() => DeleteFileBadRequestResponseBody$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => DeleteFileForbiddenResponseBody$zodSchema),
-    NotFound$zodSchema,
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    NotFoundError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     DeleteResponse$zodSchema,
     z.lazy(() => DeleteFileUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

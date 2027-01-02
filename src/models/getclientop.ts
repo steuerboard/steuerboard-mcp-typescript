@@ -3,37 +3,32 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
 import { Client, Client$zodSchema } from "./client.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const GetClientStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type GetClientStatusCode = ClosedEnum<typeof GetClientStatusCode>;
-
-export const GetClientStatusCode$zodSchema = z.literal(403);
-
-export const GetClientType = {
-  AuthError: "auth_error",
-} as const;
-export type GetClientType = ClosedEnum<typeof GetClientType>;
-
-export const GetClientType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const GetClientCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type GetClientCode = ClosedEnum<typeof GetClientCode>;
-
-export const GetClientCode$zodSchema = z.enum([
-  "missing_scope",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type GetClientRequest = { id: string };
 
@@ -88,40 +83,66 @@ export const GetClientUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("Invalid id error");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type GetClientForbiddenResponseBody = {
-  status_code: GetClientStatusCode;
-  type: GetClientType;
-  code: GetClientCode;
-  message: string;
-};
+export type GetClientResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
-export const GetClientForbiddenResponseBody$zodSchema: z.ZodType<
-  GetClientForbiddenResponseBody
-> = z.object({
-  code: GetClientCode$zodSchema,
-  message: z.string(),
-  status_code: GetClientStatusCode$zodSchema,
-  type: GetClientType$zodSchema,
-}).describe("Missing scope");
+export const GetClientResponseBody$zodSchema: z.ZodType<GetClientResponseBody> =
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    AccountantKeyRequiredError$zodSchema.and(
+      z.object({
+        code: z.literal("accountant_key_required"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]).describe("Forbidden");
 
 export type GetClientResponse =
   | Client
-  | AuthError
-  | GetClientForbiddenResponseBody
-  | NotFound
-  | RateLimit
-  | InternalError
-  | GetClientUnprocessableEntityResponseBody;
+  | UnauthorizedError
+  | NotFoundError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | GetClientUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const GetClientResponse$zodSchema: z.ZodType<GetClientResponse> = z
   .union([
     Client$zodSchema,
-    AuthError$zodSchema,
-    z.lazy(() => GetClientForbiddenResponseBody$zodSchema),
-    NotFound$zodSchema,
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    UnauthorizedError$zodSchema,
+    NotFoundError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     z.lazy(() => GetClientUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      AccountantKeyRequiredError$zodSchema.and(
+        z.object({
+          code: z.literal("accountant_key_required"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

@@ -7,8 +7,7 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
-import { pathToFunc } from "../lib/url.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -92,9 +91,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/collect/sessions/{token}/ping")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/collect/sessions/{token}/ping", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -161,11 +162,17 @@ async function $do(
     M.json(202, PingCollectSessionResponse$zodSchema, {
       key: "PingSessionResponse",
     }),
-    M.json(404, PingCollectSessionResponse$zodSchema, { key: "object" }),
-    M.json(410, PingCollectSessionResponse$zodSchema, { key: "bad_request" }),
-    M.json(429, PingCollectSessionResponse$zodSchema, { key: "rate_limit" }),
+    M.json(404, PingCollectSessionResponse$zodSchema, {
+      key: "CollectTokenNotFoundError",
+    }),
+    M.json(410, PingCollectSessionResponse$zodSchema, {
+      key: "CollectTokenExpiredError",
+    }),
+    M.json(429, PingCollectSessionResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
     M.json(500, PingCollectSessionResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 

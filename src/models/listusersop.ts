@@ -3,67 +3,31 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
 import { PaginatedUsers, PaginatedUsers$zodSchema } from "./paginatedusers.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const ListUsersForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type ListUsersForbiddenStatusCode = ClosedEnum<
-  typeof ListUsersForbiddenStatusCode
->;
-
-export const ListUsersForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const ListUsersForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type ListUsersForbiddenType = ClosedEnum<typeof ListUsersForbiddenType>;
-
-export const ListUsersForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const ListUsersForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type ListUsersForbiddenCode = ClosedEnum<typeof ListUsersForbiddenCode>;
-
-export const ListUsersForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const ListUsersStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type ListUsersStatusCode400 = ClosedEnum<typeof ListUsersStatusCode400>;
-
-export const ListUsersStatusCode400$zodSchema = z.literal(400);
-
-export const ListUsersBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type ListUsersBadRequestType = ClosedEnum<
-  typeof ListUsersBadRequestType
->;
-
-export const ListUsersBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const ListUsersCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type ListUsersCodeMissingClientID = ClosedEnum<
-  typeof ListUsersCodeMissingClientID
->;
-
-export const ListUsersCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type ListUsersRequest = {
   limit?: number | undefined;
@@ -124,59 +88,54 @@ export const ListUsersUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type ListUsersForbiddenResponseBody = {
-  status_code: ListUsersForbiddenStatusCode;
-  type: ListUsersForbiddenType;
-  code: ListUsersForbiddenCode;
-  message: string;
-};
+export type ListUsersResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const ListUsersForbiddenResponseBody$zodSchema: z.ZodType<
-  ListUsersForbiddenResponseBody
-> = z.object({
-  code: ListUsersForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: ListUsersForbiddenStatusCode$zodSchema,
-  type: ListUsersForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type ListUsersBadRequestResponseBody = {
-  status_code: ListUsersStatusCode400;
-  type: ListUsersBadRequestType;
-  code: ListUsersCodeMissingClientID;
-  message: string;
-};
-
-export const ListUsersBadRequestResponseBody$zodSchema: z.ZodType<
-  ListUsersBadRequestResponseBody
-> = z.object({
-  code: ListUsersCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: ListUsersStatusCode400$zodSchema,
-  type: ListUsersBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const ListUsersResponseBody$zodSchema: z.ZodType<ListUsersResponseBody> =
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]).describe("Forbidden");
 
 export type ListUsersResponse =
-  | ListUsersBadRequestResponseBody
-  | AuthError
-  | ListUsersForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | PaginatedUsers
-  | ListUsersUnprocessableEntityResponseBody;
+  | ListUsersUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const ListUsersResponse$zodSchema: z.ZodType<ListUsersResponse> = z
   .union([
-    z.lazy(() => ListUsersBadRequestResponseBody$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => ListUsersForbiddenResponseBody$zodSchema),
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     PaginatedUsers$zodSchema,
     z.lazy(() => ListUsersUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

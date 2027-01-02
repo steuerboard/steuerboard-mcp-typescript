@@ -7,8 +7,7 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
-import { pathToFunc } from "../lib/url.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -92,9 +91,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/collect/sessions/{token}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/collect/sessions/{token}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -162,19 +163,17 @@ async function $do(
       key: "collectSessionByToken",
     }),
     M.json(404, GetcollectSessionByTokenResponse$zodSchema, {
-      key: "fourHundredAndFourApplicationJsonObject",
+      key: "CollectTokenNotFoundError",
     }),
     M.json(410, GetcollectSessionByTokenResponse$zodSchema, {
-      key: "bad_request",
+      key: "CollectTokenExpiredError",
     }),
-    M.json(422, GetcollectSessionByTokenResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
-    }),
+    M.json(422, GetcollectSessionByTokenResponse$zodSchema, { key: "object" }),
     M.json(429, GetcollectSessionByTokenResponse$zodSchema, {
-      key: "rate_limit",
+      key: "TooManyRequestsError",
     }),
     M.json(500, GetcollectSessionByTokenResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 

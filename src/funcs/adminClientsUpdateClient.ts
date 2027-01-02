@@ -7,9 +7,8 @@ import { encodeJSON, encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/admin/clients/{id}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/admin/clients/{id}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     "Content-Type": "application/json",
@@ -164,12 +165,20 @@ async function $do(
     | ConnectionError
   >(
     M.json(200, UpdateClientResponse$zodSchema, { key: "Client" }),
-    M.json(401, UpdateClientResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, UpdateClientResponse$zodSchema, { key: "object" }),
-    M.json(404, UpdateClientResponse$zodSchema, { key: "not_found" }),
-    M.json(422, UpdateClientResponse$zodSchema, { key: "oneOf" }),
-    M.json(429, UpdateClientResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, UpdateClientResponse$zodSchema, { key: "internal_error" }),
+    M.json(401, UpdateClientResponse$zodSchema, { key: "UnauthorizedError" }),
+    M.json(403, UpdateClientResponse$zodSchema, {
+      key: "fourHundredAndThreeApplicationJsonOneOf",
+    }),
+    M.json(404, UpdateClientResponse$zodSchema, { key: "NotFoundError" }),
+    M.json(422, UpdateClientResponse$zodSchema, {
+      key: "fourHundredAndTwentyTwoApplicationJsonOneOf",
+    }),
+    M.json(429, UpdateClientResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
+    M.json(500, UpdateClientResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
+    }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

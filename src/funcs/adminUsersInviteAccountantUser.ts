@@ -159,18 +159,22 @@ async function $do(
     M.json(201, InviteAccountantUserResponse$zodSchema, {
       key: "AccountantUser",
     }),
-    M.json(401, InviteAccountantUserResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, InviteAccountantUserResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+    M.json(401, InviteAccountantUserResponse$zodSchema, {
+      key: "UnauthorizedError",
     }),
-    M.json(404, InviteAccountantUserResponse$zodSchema, { key: "not_found" }),
-    M.json(409, InviteAccountantUserResponse$zodSchema, { key: "conflict" }),
-    M.json(422, InviteAccountantUserResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
+    M.json(403, InviteAccountantUserResponse$zodSchema, { key: "oneOf" }),
+    M.json(404, InviteAccountantUserResponse$zodSchema, {
+      key: "NotFoundError",
     }),
-    M.json(429, InviteAccountantUserResponse$zodSchema, { key: "rate_limit" }),
+    M.json(409, InviteAccountantUserResponse$zodSchema, {
+      key: "ConflictError",
+    }),
+    M.json(422, InviteAccountantUserResponse$zodSchema, { key: "object" }),
+    M.json(429, InviteAccountantUserResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
     M.json(500, InviteAccountantUserResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 

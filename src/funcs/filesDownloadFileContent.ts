@@ -7,9 +7,8 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import {
   DownloadFileContentRequest,
   DownloadFileContentRequest$zodSchema,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/files/{id}/content")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/files/{id}/content", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -168,11 +169,13 @@ async function $do(
   >(
     M.json(200, DownloadFileContentResponse$zodSchema, { key: "FileContent" }),
     M.json(400, DownloadFileContentResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
+      key: "MissingClientIdError",
     }),
-    M.json(401, DownloadFileContentResponse$zodSchema, { key: "auth_error" }),
+    M.json(401, DownloadFileContentResponse$zodSchema, {
+      key: "UnauthorizedError",
+    }),
     M.json(403, DownloadFileContentResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+      key: "fourHundredAndThreeApplicationJsonOneOf",
     }),
     M.json(404, DownloadFileContentResponse$zodSchema, {
       key: "fourHundredAndFourApplicationJsonObject",
@@ -180,9 +183,11 @@ async function $do(
     M.json(422, DownloadFileContentResponse$zodSchema, {
       key: "fourHundredAndTwentyTwoApplicationJsonObject",
     }),
-    M.json(429, DownloadFileContentResponse$zodSchema, { key: "rate_limit" }),
+    M.json(429, DownloadFileContentResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
     M.json(500, DownloadFileContentResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 
