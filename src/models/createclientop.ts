@@ -3,36 +3,35 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
 import { Client, Client$zodSchema } from "./client.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const CreateClientStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type CreateClientStatusCode = ClosedEnum<typeof CreateClientStatusCode>;
-
-export const CreateClientStatusCode$zodSchema = z.literal(403);
-
-export const CreateClientType = {
-  AuthError: "auth_error",
-} as const;
-export type CreateClientType = ClosedEnum<typeof CreateClientType>;
-
-export const CreateClientType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const CreateClientCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type CreateClientCode = ClosedEnum<typeof CreateClientCode>;
-
-export const CreateClientCode$zodSchema = z.enum([
-  "missing_scope",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  LimitExceededError,
+  LimitExceededError$zodSchema,
+} from "./limitexceedederror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type CreateClientPath = string | number;
 
@@ -84,38 +83,77 @@ export const CreateClientUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type CreateClientForbiddenResponseBody = {
-  status_code: CreateClientStatusCode;
-  type: CreateClientType;
-  code: CreateClientCode;
-  message: string;
-};
+export type CreateClientResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" })
+  | (LimitExceededError & { code: "limit_exceeded" });
 
-export const CreateClientForbiddenResponseBody$zodSchema: z.ZodType<
-  CreateClientForbiddenResponseBody
-> = z.object({
-  code: CreateClientCode$zodSchema,
-  message: z.string(),
-  status_code: CreateClientStatusCode$zodSchema,
-  type: CreateClientType$zodSchema,
-}).describe("Missing scope");
+export const CreateClientResponseBody$zodSchema: z.ZodType<
+  CreateClientResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  AccountantKeyRequiredError$zodSchema.and(
+    z.object({
+      code: z.literal("accountant_key_required"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  LimitExceededError$zodSchema.and(
+    z.object({
+      code: z.literal("limit_exceeded"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type CreateClientResponse =
   | Client
-  | AuthError
-  | CreateClientForbiddenResponseBody
-  | RateLimit
-  | InternalError
-  | CreateClientUnprocessableEntityResponseBody;
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | CreateClientUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" })
+  | (LimitExceededError & { code: "limit_exceeded" });
 
 export const CreateClientResponse$zodSchema: z.ZodType<CreateClientResponse> = z
   .union([
     Client$zodSchema,
-    AuthError$zodSchema,
-    z.lazy(() => CreateClientForbiddenResponseBody$zodSchema),
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    UnauthorizedError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     z.lazy(() => CreateClientUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      AccountantKeyRequiredError$zodSchema.and(
+        z.object({
+          code: z.literal("accountant_key_required"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      LimitExceededError$zodSchema.and(
+        z.object({
+          code: z.literal("limit_exceeded"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

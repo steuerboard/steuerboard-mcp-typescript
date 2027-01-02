@@ -4,11 +4,32 @@
 
 import * as z from "zod";
 import { ClosedEnum } from "../types/enums.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
 import { AccountantUser, AccountantUser$zodSchema } from "./accountantuser.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
 import { Pagination, Pagination$zodSchema } from "./pagination.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 /**
  * The sort field of the results
@@ -53,37 +74,6 @@ export const ListAccountantUsersOrder$zodSchema = z.enum([
   "asc",
   "desc",
 ]).describe("The order of the results based on the sort field");
-
-export const ListAccountantUsersStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type ListAccountantUsersStatusCode = ClosedEnum<
-  typeof ListAccountantUsersStatusCode
->;
-
-export const ListAccountantUsersStatusCode$zodSchema = z.literal(403);
-
-export const ListAccountantUsersType = {
-  AuthError: "auth_error",
-} as const;
-export type ListAccountantUsersType = ClosedEnum<
-  typeof ListAccountantUsersType
->;
-
-export const ListAccountantUsersType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const ListAccountantUsersCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type ListAccountantUsersCode = ClosedEnum<
-  typeof ListAccountantUsersCode
->;
-
-export const ListAccountantUsersCode$zodSchema = z.enum([
-  "missing_scope",
-]);
 
 export type ListAccountantUsersRequest = {
   limit?: number | undefined;
@@ -158,23 +148,32 @@ export const ListAccountantUsersUnprocessableEntityResponseBody$zodSchema:
   }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type ListAccountantUsersForbiddenResponseBody = {
-  status_code: ListAccountantUsersStatusCode;
-  type: ListAccountantUsersType;
-  code: ListAccountantUsersCode;
-  message: string;
-};
+export type ListAccountantUsersResponseBodyUnion =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
-export const ListAccountantUsersForbiddenResponseBody$zodSchema: z.ZodType<
-  ListAccountantUsersForbiddenResponseBody
-> = z.object({
-  code: ListAccountantUsersCode$zodSchema,
-  message: z.string(),
-  status_code: ListAccountantUsersStatusCode$zodSchema,
-  type: ListAccountantUsersType$zodSchema,
-}).describe("Missing scope");
+export const ListAccountantUsersResponseBodyUnion$zodSchema: z.ZodType<
+  ListAccountantUsersResponseBodyUnion
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  AccountantKeyRequiredError$zodSchema.and(
+    z.object({
+      code: z.literal("accountant_key_required"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 /**
  * Accountant users
@@ -192,20 +191,38 @@ export const ListAccountantUsersResponseBody$zodSchema: z.ZodType<
 }).describe("Accountant users");
 
 export type ListAccountantUsersResponse =
-  | AuthError
-  | ListAccountantUsersForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | ListAccountantUsersResponseBody
-  | ListAccountantUsersUnprocessableEntityResponseBody;
+  | ListAccountantUsersUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const ListAccountantUsersResponse$zodSchema: z.ZodType<
   ListAccountantUsersResponse
 > = z.union([
-  AuthError$zodSchema,
-  z.lazy(() => ListAccountantUsersForbiddenResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  UnauthorizedError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => ListAccountantUsersResponseBody$zodSchema),
   z.lazy(() => ListAccountantUsersUnprocessableEntityResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    AccountantKeyRequiredError$zodSchema.and(
+      z.object({
+        code: z.literal("accountant_key_required"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

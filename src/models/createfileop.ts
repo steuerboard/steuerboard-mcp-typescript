@@ -3,107 +3,36 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
 import { FileT, FileT$zodSchema } from "./file.js";
 import { FileCreate, FileCreate$zodSchema } from "./filecreate.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const CreateFileRequestEntityTooLargeStatusCode = {
-  FourHundredAndThirteen: 413,
-} as const;
-export type CreateFileRequestEntityTooLargeStatusCode = ClosedEnum<
-  typeof CreateFileRequestEntityTooLargeStatusCode
->;
-
-export const CreateFileRequestEntityTooLargeStatusCode$zodSchema = z.literal(
-  413,
-);
-
-export const CreateFileRequestEntityTooLargeType = {
-  BadRequest: "bad_request",
-} as const;
-export type CreateFileRequestEntityTooLargeType = ClosedEnum<
-  typeof CreateFileRequestEntityTooLargeType
->;
-
-export const CreateFileRequestEntityTooLargeType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const CreateFileRequestEntityTooLargeCode = {
-  PayloadTooLarge: "payload_too_large",
-} as const;
-export type CreateFileRequestEntityTooLargeCode = ClosedEnum<
-  typeof CreateFileRequestEntityTooLargeCode
->;
-
-export const CreateFileRequestEntityTooLargeCode$zodSchema = z.enum([
-  "payload_too_large",
-]);
-
-export const CreateFileForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type CreateFileForbiddenStatusCode = ClosedEnum<
-  typeof CreateFileForbiddenStatusCode
->;
-
-export const CreateFileForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const CreateFileForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type CreateFileForbiddenType = ClosedEnum<
-  typeof CreateFileForbiddenType
->;
-
-export const CreateFileForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const CreateFileForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type CreateFileForbiddenCode = ClosedEnum<
-  typeof CreateFileForbiddenCode
->;
-
-export const CreateFileForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const CreateFileStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type CreateFileStatusCode400 = ClosedEnum<
-  typeof CreateFileStatusCode400
->;
-
-export const CreateFileStatusCode400$zodSchema = z.literal(400);
-
-export const CreateFileBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type CreateFileBadRequestType = ClosedEnum<
-  typeof CreateFileBadRequestType
->;
-
-export const CreateFileBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const CreateFileCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type CreateFileCodeMissingClientID = ClosedEnum<
-  typeof CreateFileCodeMissingClientID
->;
-
-export const CreateFileCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  PayloadTooLargeError,
+  PayloadTooLargeError$zodSchema,
+} from "./payloadtoolargeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type CreateFileRequest = { xClientId: string; FileCreate: FileCreate };
 
@@ -158,80 +87,57 @@ export const CreateFileUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("The validation error(s)");
 
 /**
- * Payload too large
+ * Forbidden
  */
-export type CreateFileRequestEntityTooLargeResponseBody = {
-  status_code: CreateFileRequestEntityTooLargeStatusCode;
-  type: CreateFileRequestEntityTooLargeType;
-  code: CreateFileRequestEntityTooLargeCode;
-  message: string;
-};
+export type CreateFileResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const CreateFileRequestEntityTooLargeResponseBody$zodSchema: z.ZodType<
-  CreateFileRequestEntityTooLargeResponseBody
-> = z.object({
-  code: CreateFileRequestEntityTooLargeCode$zodSchema,
-  message: z.string(),
-  status_code: CreateFileRequestEntityTooLargeStatusCode$zodSchema,
-  type: CreateFileRequestEntityTooLargeType$zodSchema,
-}).describe("Payload too large");
-
-/**
- * Missing scope
- */
-export type CreateFileForbiddenResponseBody = {
-  status_code: CreateFileForbiddenStatusCode;
-  type: CreateFileForbiddenType;
-  code: CreateFileForbiddenCode;
-  message: string;
-};
-
-export const CreateFileForbiddenResponseBody$zodSchema: z.ZodType<
-  CreateFileForbiddenResponseBody
-> = z.object({
-  code: CreateFileForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: CreateFileForbiddenStatusCode$zodSchema,
-  type: CreateFileForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type CreateFileResponseBodyMissingClientID = {
-  status_code: CreateFileStatusCode400;
-  type: CreateFileBadRequestType;
-  code: CreateFileCodeMissingClientID;
-  message: string;
-};
-
-export const CreateFileResponseBodyMissingClientID$zodSchema: z.ZodType<
-  CreateFileResponseBodyMissingClientID
-> = z.object({
-  code: CreateFileCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: CreateFileStatusCode400$zodSchema,
-  type: CreateFileBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const CreateFileResponseBody$zodSchema: z.ZodType<
+  CreateFileResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type CreateFileResponse =
   | FileT
-  | CreateFileResponseBodyMissingClientID
-  | AuthError
-  | CreateFileForbiddenResponseBody
-  | CreateFileRequestEntityTooLargeResponseBody
-  | RateLimit
-  | InternalError
-  | CreateFileUnprocessableEntityResponseBody;
+  | MissingClientIdError
+  | UnauthorizedError
+  | PayloadTooLargeError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | CreateFileUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const CreateFileResponse$zodSchema: z.ZodType<CreateFileResponse> = z
   .union([
     FileT$zodSchema,
-    z.lazy(() => CreateFileResponseBodyMissingClientID$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => CreateFileForbiddenResponseBody$zodSchema),
-    z.lazy(() => CreateFileRequestEntityTooLargeResponseBody$zodSchema),
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    PayloadTooLargeError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     z.lazy(() => CreateFileUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

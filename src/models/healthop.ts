@@ -3,8 +3,14 @@
  */
 
 import * as z from "zod";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 /**
  * Health Check Response
@@ -17,10 +23,13 @@ export const HealthResponseBody$zodSchema: z.ZodType<HealthResponseBody> = z
     timestamp: z.string(),
   }).describe("Health Check Response");
 
-export type HealthResponse = RateLimit | InternalError | HealthResponseBody;
+export type HealthResponse =
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | HealthResponseBody;
 
 export const HealthResponse$zodSchema: z.ZodType<HealthResponse> = z.union([
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => HealthResponseBody$zodSchema),
 ]);

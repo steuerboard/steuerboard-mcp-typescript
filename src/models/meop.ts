@@ -3,54 +3,47 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const MeStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type MeStatusCode = ClosedEnum<typeof MeStatusCode>;
-
-export const MeStatusCode$zodSchema = z.literal(403);
-
-export const MeType = {
-  AuthError: "auth_error",
-} as const;
-export type MeType = ClosedEnum<typeof MeType>;
-
-export const MeType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const MeCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type MeCode = ClosedEnum<typeof MeCode>;
-
-export const MeCode$zodSchema = z.enum([
-  "missing_scope",
-]);
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type MeForbiddenResponseBody = {
-  status_code: MeStatusCode;
-  type: MeType;
-  code: MeCode;
-  message: string;
-};
+export type MeResponseBodyUnion =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const MeForbiddenResponseBody$zodSchema: z.ZodType<
-  MeForbiddenResponseBody
-> = z.object({
-  code: MeCode$zodSchema,
-  message: z.string(),
-  status_code: MeStatusCode$zodSchema,
-  type: MeType$zodSchema,
-}).describe("Missing scope");
+export const MeResponseBodyUnion$zodSchema: z.ZodType<MeResponseBodyUnion> = z
+  .union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]).describe("Forbidden");
 
 /**
  * Me
@@ -77,15 +70,27 @@ export const MeResponseBody$zodSchema: z.ZodType<MeResponseBody> = z.object({
 
 export type MeResponse =
   | MeResponseBody
-  | AuthError
-  | MeForbiddenResponseBody
-  | RateLimit
-  | InternalError;
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const MeResponse$zodSchema: z.ZodType<MeResponse> = z.union([
   z.lazy(() => MeResponseBody$zodSchema),
-  AuthError$zodSchema,
-  z.lazy(() => MeForbiddenResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  UnauthorizedError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

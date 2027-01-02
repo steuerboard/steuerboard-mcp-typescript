@@ -160,17 +160,19 @@ async function $do(
   >(
     M.json(201, CreateWorkspaceResponse$zodSchema, { key: "Workspace" }),
     M.json(400, CreateWorkspaceResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
+      key: "MissingClientIdError",
     }),
-    M.json(401, CreateWorkspaceResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, CreateWorkspaceResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+    M.json(401, CreateWorkspaceResponse$zodSchema, {
+      key: "UnauthorizedError",
     }),
-    M.json(422, CreateWorkspaceResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
+    M.json(403, CreateWorkspaceResponse$zodSchema, { key: "oneOf" }),
+    M.json(422, CreateWorkspaceResponse$zodSchema, { key: "object" }),
+    M.json(429, CreateWorkspaceResponse$zodSchema, {
+      key: "TooManyRequestsError",
     }),
-    M.json(429, CreateWorkspaceResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, CreateWorkspaceResponse$zodSchema, { key: "internal_error" }),
+    M.json(500, CreateWorkspaceResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
+    }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

@@ -3,65 +3,31 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
 import { FileT, FileT$zodSchema } from "./file.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const GetFileForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type GetFileForbiddenStatusCode = ClosedEnum<
-  typeof GetFileForbiddenStatusCode
->;
-
-export const GetFileForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const GetFileForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type GetFileForbiddenType = ClosedEnum<typeof GetFileForbiddenType>;
-
-export const GetFileForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const GetFileForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type GetFileForbiddenCode = ClosedEnum<typeof GetFileForbiddenCode>;
-
-export const GetFileForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const GetFileStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type GetFileStatusCode400 = ClosedEnum<typeof GetFileStatusCode400>;
-
-export const GetFileStatusCode400$zodSchema = z.literal(400);
-
-export const GetFileBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type GetFileBadRequestType = ClosedEnum<typeof GetFileBadRequestType>;
-
-export const GetFileBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const GetFileCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type GetFileCodeMissingClientID = ClosedEnum<
-  typeof GetFileCodeMissingClientID
->;
-
-export const GetFileCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type GetFileRequest = { id: string; xClientId: string };
 
@@ -126,60 +92,55 @@ export const GetFileNotFoundResponseBody$zodSchema: z.ZodType<
 }).describe("File not found");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type GetFileForbiddenResponseBody = {
-  status_code: GetFileForbiddenStatusCode;
-  type: GetFileForbiddenType;
-  code: GetFileForbiddenCode;
-  message: string;
-};
+export type GetFileResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const GetFileForbiddenResponseBody$zodSchema: z.ZodType<
-  GetFileForbiddenResponseBody
-> = z.object({
-  code: GetFileForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: GetFileForbiddenStatusCode$zodSchema,
-  type: GetFileForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type GetFileBadRequestResponseBody = {
-  status_code: GetFileStatusCode400;
-  type: GetFileBadRequestType;
-  code: GetFileCodeMissingClientID;
-  message: string;
-};
-
-export const GetFileBadRequestResponseBody$zodSchema: z.ZodType<
-  GetFileBadRequestResponseBody
-> = z.object({
-  code: GetFileCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: GetFileStatusCode400$zodSchema,
-  type: GetFileBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const GetFileResponseBody$zodSchema: z.ZodType<GetFileResponseBody> = z
+  .union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]).describe("Forbidden");
 
 export type GetFileResponse =
   | FileT
-  | GetFileBadRequestResponseBody
-  | AuthError
-  | GetFileForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | GetFileUnprocessableEntityResponseBody
-  | GetFileNotFoundResponseBody;
+  | GetFileNotFoundResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const GetFileResponse$zodSchema: z.ZodType<GetFileResponse> = z.union([
   FileT$zodSchema,
-  z.lazy(() => GetFileBadRequestResponseBody$zodSchema),
-  AuthError$zodSchema,
-  z.lazy(() => GetFileForbiddenResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  MissingClientIdError$zodSchema,
+  UnauthorizedError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => GetFileUnprocessableEntityResponseBody$zodSchema),
   z.lazy(() => GetFileNotFoundResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

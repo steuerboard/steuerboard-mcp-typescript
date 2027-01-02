@@ -4,13 +4,34 @@
 
 import * as z from "zod";
 import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
+import {
+  AccountantKeyRequiredError,
+  AccountantKeyRequiredError$zodSchema,
+} from "./accountantkeyrequirederror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
 import {
   PaginatedClients,
   PaginatedClients$zodSchema,
 } from "./paginatedclients.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 /**
  * Include archived clients
@@ -89,31 +110,6 @@ export const ListClientsOrder$zodSchema = z.enum([
   "asc",
   "desc",
 ]).describe("The order of the results based on the sort field");
-
-export const ListClientsStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type ListClientsStatusCode = ClosedEnum<typeof ListClientsStatusCode>;
-
-export const ListClientsStatusCode$zodSchema = z.literal(403);
-
-export const ListClientsType = {
-  AuthError: "auth_error",
-} as const;
-export type ListClientsType = ClosedEnum<typeof ListClientsType>;
-
-export const ListClientsType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const ListClientsCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type ListClientsCode = ClosedEnum<typeof ListClientsCode>;
-
-export const ListClientsCode$zodSchema = z.enum([
-  "missing_scope",
-]);
 
 export type ListClientsRequest = {
   limit?: number | undefined;
@@ -198,38 +194,65 @@ export const ListClientsUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type ListClientsForbiddenResponseBody = {
-  status_code: ListClientsStatusCode;
-  type: ListClientsType;
-  code: ListClientsCode;
-  message: string;
-};
+export type ListClientsResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
-export const ListClientsForbiddenResponseBody$zodSchema: z.ZodType<
-  ListClientsForbiddenResponseBody
-> = z.object({
-  code: ListClientsCode$zodSchema,
-  message: z.string(),
-  status_code: ListClientsStatusCode$zodSchema,
-  type: ListClientsType$zodSchema,
-}).describe("Missing scope");
+export const ListClientsResponseBody$zodSchema: z.ZodType<
+  ListClientsResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  AccountantKeyRequiredError$zodSchema.and(
+    z.object({
+      code: z.literal("accountant_key_required"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type ListClientsResponse =
-  | AuthError
-  | ListClientsForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | PaginatedClients
-  | ListClientsUnprocessableEntityResponseBody;
+  | ListClientsUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
+  | (AccountantKeyRequiredError & { code: "accountant_key_required" });
 
 export const ListClientsResponse$zodSchema: z.ZodType<ListClientsResponse> = z
   .union([
-    AuthError$zodSchema,
-    z.lazy(() => ListClientsForbiddenResponseBody$zodSchema),
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    UnauthorizedError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     PaginatedClients$zodSchema,
     z.lazy(() => ListClientsUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      AccountantKeyRequiredError$zodSchema.and(
+        z.object({
+          code: z.literal("accountant_key_required"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

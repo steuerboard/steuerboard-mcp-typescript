@@ -167,18 +167,14 @@ async function $do(
     | ConnectionError
   >(
     M.json(200, ListTasksResponse$zodSchema, { key: "PaginatedTasks" }),
-    M.json(400, ListTasksResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
+    M.json(400, ListTasksResponse$zodSchema, { key: "MissingClientIdError" }),
+    M.json(401, ListTasksResponse$zodSchema, { key: "UnauthorizedError" }),
+    M.json(403, ListTasksResponse$zodSchema, { key: "oneOf" }),
+    M.json(422, ListTasksResponse$zodSchema, { key: "object" }),
+    M.json(429, ListTasksResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, ListTasksResponse$zodSchema, {
+      key: "UnexpectedExceptionError",
     }),
-    M.json(401, ListTasksResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, ListTasksResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
-    }),
-    M.json(422, ListTasksResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
-    }),
-    M.json(429, ListTasksResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, ListTasksResponse$zodSchema, { key: "internal_error" }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

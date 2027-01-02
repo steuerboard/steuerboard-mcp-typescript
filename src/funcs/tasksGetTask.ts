@@ -7,9 +7,8 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/tasks/{id}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/tasks/{id}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -167,19 +168,13 @@ async function $do(
     | ConnectionError
   >(
     M.json(200, GetTaskResponse$zodSchema, { key: "Task" }),
-    M.json(400, GetTaskResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
-    }),
-    M.json(401, GetTaskResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, GetTaskResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
-    }),
-    M.json(404, GetTaskResponse$zodSchema, { key: "not_found" }),
-    M.json(422, GetTaskResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
-    }),
-    M.json(429, GetTaskResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, GetTaskResponse$zodSchema, { key: "internal_error" }),
+    M.json(400, GetTaskResponse$zodSchema, { key: "MissingClientIdError" }),
+    M.json(401, GetTaskResponse$zodSchema, { key: "UnauthorizedError" }),
+    M.json(403, GetTaskResponse$zodSchema, { key: "oneOf" }),
+    M.json(404, GetTaskResponse$zodSchema, { key: "NotFoundError" }),
+    M.json(422, GetTaskResponse$zodSchema, { key: "object" }),
+    M.json(429, GetTaskResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, GetTaskResponse$zodSchema, { key: "UnexpectedExceptionError" }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

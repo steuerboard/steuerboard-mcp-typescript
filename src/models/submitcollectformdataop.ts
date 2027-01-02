@@ -3,8 +3,6 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { BadRequest, BadRequest$zodSchema } from "./badrequest.js";
 import {
   CollectFormDataSubmission,
   CollectFormDataSubmission$zodSchema,
@@ -13,39 +11,22 @@ import {
   CollectFormDataSubmit,
   CollectFormDataSubmit$zodSchema,
 } from "./collectformdatasubmit.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const SubmitCollectFormDataStatusCode = {
-  FourHundredAndFour: 404,
-} as const;
-export type SubmitCollectFormDataStatusCode = ClosedEnum<
-  typeof SubmitCollectFormDataStatusCode
->;
-
-export const SubmitCollectFormDataStatusCode$zodSchema = z.literal(404);
-
-export const SubmitCollectFormDataType = {
-  NotFound: "not_found",
-} as const;
-export type SubmitCollectFormDataType = ClosedEnum<
-  typeof SubmitCollectFormDataType
->;
-
-export const SubmitCollectFormDataType$zodSchema = z.enum([
-  "not_found",
-]);
-
-export const SubmitCollectFormDataCode = {
-  CollectTokenNotFound: "collect_token_not_found",
-} as const;
-export type SubmitCollectFormDataCode = ClosedEnum<
-  typeof SubmitCollectFormDataCode
->;
-
-export const SubmitCollectFormDataCode$zodSchema = z.enum([
-  "collect_token_not_found",
-]);
+import {
+  CollectTokenExpiredError,
+  CollectTokenExpiredError$zodSchema,
+} from "./collecttokenexpirederror.js";
+import {
+  CollectTokenNotFoundError,
+  CollectTokenNotFoundError$zodSchema,
+} from "./collecttokennotfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type SubmitCollectFormDataRequest = {
   token: string;
@@ -175,31 +156,12 @@ export const SubmitCollectFormDataResponseBody$zodSchema: z.ZodType<
   z.lazy(() => SubmitCollectFormDataResponseBody2$zodSchema),
 ]).describe("The validation error(s)");
 
-/**
- * Collect session not found. The token may be invalid or revoked.
- */
-export type SubmitCollectFormDataNotFoundResponseBody = {
-  status_code: SubmitCollectFormDataStatusCode;
-  type: SubmitCollectFormDataType;
-  code: SubmitCollectFormDataCode;
-  message: string;
-};
-
-export const SubmitCollectFormDataNotFoundResponseBody$zodSchema: z.ZodType<
-  SubmitCollectFormDataNotFoundResponseBody
-> = z.object({
-  code: SubmitCollectFormDataCode$zodSchema,
-  message: z.string(),
-  status_code: SubmitCollectFormDataStatusCode$zodSchema,
-  type: SubmitCollectFormDataType$zodSchema,
-}).describe("Collect session not found. The token may be invalid or revoked.");
-
 export type SubmitCollectFormDataResponse =
   | CollectFormDataSubmission
-  | SubmitCollectFormDataNotFoundResponseBody
-  | BadRequest
-  | RateLimit
-  | InternalError
+  | CollectTokenNotFoundError
+  | CollectTokenExpiredError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | SubmitCollectFormDataResponseBody1
   | SubmitCollectFormDataResponseBody2;
 
@@ -207,10 +169,10 @@ export const SubmitCollectFormDataResponse$zodSchema: z.ZodType<
   SubmitCollectFormDataResponse
 > = z.union([
   CollectFormDataSubmission$zodSchema,
-  z.lazy(() => SubmitCollectFormDataNotFoundResponseBody$zodSchema),
-  BadRequest$zodSchema,
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  CollectTokenNotFoundError$zodSchema,
+  CollectTokenExpiredError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.union([
     z.lazy(() => SubmitCollectFormDataResponseBody1$zodSchema),
     z.lazy(() => SubmitCollectFormDataResponseBody2$zodSchema),

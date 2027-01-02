@@ -9,7 +9,7 @@ export const tool$authMe: ToolDefinition = {
   name: "auth-me",
   description: `Me
 
-Returns information about the authenticated principal.`,
+Returns information about the authenticated principal. For a client key, \`clientId\` is the ID to send in the \`x-client-id\` header of the other endpoints.`,
   annotations: {
     "title": "",
     "destructiveHint": false,
@@ -20,7 +20,7 @@ Returns information about the authenticated principal.`,
   tool: async (client, ctx) => {
     const [result, apiCall] = await authMe(
       client,
-      { fetchOptions: { signal: ctx.signal } },
+      { fetchOptions: { signal: ctx.mcpReq.signal } },
     ).$inspect();
 
     if (!result.ok) {

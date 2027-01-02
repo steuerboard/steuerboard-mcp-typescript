@@ -3,74 +3,32 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
 import { FileT, FileT$zodSchema } from "./file.js";
 import { FileUpdate, FileUpdate$zodSchema } from "./fileupdate.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const UpdateFileForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type UpdateFileForbiddenStatusCode = ClosedEnum<
-  typeof UpdateFileForbiddenStatusCode
->;
-
-export const UpdateFileForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const UpdateFileForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type UpdateFileForbiddenType = ClosedEnum<
-  typeof UpdateFileForbiddenType
->;
-
-export const UpdateFileForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const UpdateFileForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type UpdateFileForbiddenCode = ClosedEnum<
-  typeof UpdateFileForbiddenCode
->;
-
-export const UpdateFileForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const UpdateFileStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type UpdateFileStatusCode400 = ClosedEnum<
-  typeof UpdateFileStatusCode400
->;
-
-export const UpdateFileStatusCode400$zodSchema = z.literal(400);
-
-export const UpdateFileBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type UpdateFileBadRequestType = ClosedEnum<
-  typeof UpdateFileBadRequestType
->;
-
-export const UpdateFileBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const UpdateFileCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type UpdateFileCodeMissingClientID = ClosedEnum<
-  typeof UpdateFileCodeMissingClientID
->;
-
-export const UpdateFileCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type UpdateFileRequest = {
   id: string;
@@ -184,12 +142,12 @@ export const UpdateFileResponseBody1$zodSchema: z.ZodType<
 /**
  * The validation error(s)
  */
-export type UpdateFileResponseBody =
+export type UpdateFileUnprocessableEntityResponseBody =
   | UpdateFileResponseBody1
   | UpdateFileResponseBody2;
 
-export const UpdateFileResponseBody$zodSchema: z.ZodType<
-  UpdateFileResponseBody
+export const UpdateFileUnprocessableEntityResponseBody$zodSchema: z.ZodType<
+  UpdateFileUnprocessableEntityResponseBody
 > = z.union([
   z.lazy(() => UpdateFileResponseBody1$zodSchema),
   z.lazy(() => UpdateFileResponseBody2$zodSchema),
@@ -207,63 +165,59 @@ export const UpdateFileNotFoundResponseBody$zodSchema: z.ZodType<
 }).describe("File not found");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type UpdateFileForbiddenResponseBody = {
-  status_code: UpdateFileForbiddenStatusCode;
-  type: UpdateFileForbiddenType;
-  code: UpdateFileForbiddenCode;
-  message: string;
-};
+export type UpdateFileForbiddenResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const UpdateFileForbiddenResponseBody$zodSchema: z.ZodType<
   UpdateFileForbiddenResponseBody
-> = z.object({
-  code: UpdateFileForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: UpdateFileForbiddenStatusCode$zodSchema,
-  type: UpdateFileForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type UpdateFileBadRequestResponseBody = {
-  status_code: UpdateFileStatusCode400;
-  type: UpdateFileBadRequestType;
-  code: UpdateFileCodeMissingClientID;
-  message: string;
-};
-
-export const UpdateFileBadRequestResponseBody$zodSchema: z.ZodType<
-  UpdateFileBadRequestResponseBody
-> = z.object({
-  code: UpdateFileCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: UpdateFileStatusCode400$zodSchema,
-  type: UpdateFileBadRequestType$zodSchema,
-}).describe("Missing client ID");
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type UpdateFileResponse =
   | FileT
-  | UpdateFileBadRequestResponseBody
-  | AuthError
-  | UpdateFileForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | UpdateFileNotFoundResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" })
   | UpdateFileResponseBody1
   | UpdateFileResponseBody2;
 
 export const UpdateFileResponse$zodSchema: z.ZodType<UpdateFileResponse> = z
   .union([
     FileT$zodSchema,
-    z.lazy(() => UpdateFileBadRequestResponseBody$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => UpdateFileForbiddenResponseBody$zodSchema),
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     z.lazy(() => UpdateFileNotFoundResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
     z.union([
       z.lazy(() => UpdateFileResponseBody1$zodSchema),
       z.lazy(() => UpdateFileResponseBody2$zodSchema),

@@ -163,16 +163,20 @@ async function $do(
     M.json(200, ListAccountantUsersResponse$zodSchema, {
       key: "twoHundredApplicationJsonObject",
     }),
-    M.json(401, ListAccountantUsersResponse$zodSchema, { key: "auth_error" }),
+    M.json(401, ListAccountantUsersResponse$zodSchema, {
+      key: "UnauthorizedError",
+    }),
     M.json(403, ListAccountantUsersResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+      key: "fourHundredAndThreeApplicationJsonOneOf",
     }),
     M.json(422, ListAccountantUsersResponse$zodSchema, {
       key: "fourHundredAndTwentyTwoApplicationJsonObject",
     }),
-    M.json(429, ListAccountantUsersResponse$zodSchema, { key: "rate_limit" }),
+    M.json(429, ListAccountantUsersResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
     M.json(500, ListAccountantUsersResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 

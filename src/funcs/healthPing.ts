@@ -129,8 +129,8 @@ async function $do(
     | ConnectionError
   >(
     M.json(200, PingResponse$zodSchema, { key: "object" }),
-    M.json(429, PingResponse$zodSchema, { key: "rate_limit" }),
-    M.json(500, PingResponse$zodSchema, { key: "internal_error" }),
+    M.json(429, PingResponse$zodSchema, { key: "TooManyRequestsError" }),
+    M.json(500, PingResponse$zodSchema, { key: "UnexpectedExceptionError" }),
   )(response, req$, { extraFields: responseFields$ });
 
   return [result$, { status: "complete", request: req$, response }];

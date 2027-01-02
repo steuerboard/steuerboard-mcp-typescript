@@ -7,9 +7,8 @@ import { encodeJSON, encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -95,9 +94,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/admin/users/{id}")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/admin/users/{id}", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     "Content-Type": "application/json",
@@ -168,13 +169,26 @@ async function $do(
     M.json(200, UpdateAccountantUserResponse$zodSchema, {
       key: "AccountantUser",
     }),
-    M.json(401, UpdateAccountantUserResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, UpdateAccountantUserResponse$zodSchema, { key: "object" }),
-    M.json(404, UpdateAccountantUserResponse$zodSchema, { key: "not_found" }),
-    M.json(422, UpdateAccountantUserResponse$zodSchema, { key: "oneOf" }),
-    M.json(429, UpdateAccountantUserResponse$zodSchema, { key: "rate_limit" }),
+    M.json(401, UpdateAccountantUserResponse$zodSchema, {
+      key: "UnauthorizedError",
+    }),
+    M.json(403, UpdateAccountantUserResponse$zodSchema, {
+      key: "fourHundredAndThreeApplicationJsonOneOf",
+    }),
+    M.json(404, UpdateAccountantUserResponse$zodSchema, {
+      key: "NotFoundError",
+    }),
+    M.json(409, UpdateAccountantUserResponse$zodSchema, {
+      key: "ConflictError",
+    }),
+    M.json(422, UpdateAccountantUserResponse$zodSchema, {
+      key: "fourHundredAndTwentyTwoApplicationJsonOneOf",
+    }),
+    M.json(429, UpdateAccountantUserResponse$zodSchema, {
+      key: "TooManyRequestsError",
+    }),
     M.json(500, UpdateAccountantUserResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 

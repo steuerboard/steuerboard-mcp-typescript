@@ -3,79 +3,37 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
 import { ClientUser, ClientUser$zodSchema } from "./clientuser.js";
 import {
   ClientUserInvite,
   ClientUserInvite$zodSchema,
 } from "./clientuserinvite.js";
-import { Conflict, Conflict$zodSchema } from "./conflict.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { NotFound, NotFound$zodSchema } from "./notfound.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const InviteUserForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type InviteUserForbiddenStatusCode = ClosedEnum<
-  typeof InviteUserForbiddenStatusCode
->;
-
-export const InviteUserForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const InviteUserForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type InviteUserForbiddenType = ClosedEnum<
-  typeof InviteUserForbiddenType
->;
-
-export const InviteUserForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const InviteUserForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type InviteUserForbiddenCode = ClosedEnum<
-  typeof InviteUserForbiddenCode
->;
-
-export const InviteUserForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const InviteUserStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type InviteUserStatusCode400 = ClosedEnum<
-  typeof InviteUserStatusCode400
->;
-
-export const InviteUserStatusCode400$zodSchema = z.literal(400);
-
-export const InviteUserBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type InviteUserBadRequestType = ClosedEnum<
-  typeof InviteUserBadRequestType
->;
-
-export const InviteUserBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const InviteUserCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type InviteUserCodeMissingClientID = ClosedEnum<
-  typeof InviteUserCodeMissingClientID
->;
-
-export const InviteUserCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import { ConflictError, ConflictError$zodSchema } from "./conflicterror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import { NotFoundError, NotFoundError$zodSchema } from "./notfounderror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type InviteUserRequest = {
   xClientId: string;
@@ -133,63 +91,59 @@ export const InviteUserUnprocessableEntityResponseBody$zodSchema: z.ZodType<
 }).describe("The validation error(s)");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type InviteUserForbiddenResponseBody = {
-  status_code: InviteUserForbiddenStatusCode;
-  type: InviteUserForbiddenType;
-  code: InviteUserForbiddenCode;
-  message: string;
-};
+export type InviteUserResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const InviteUserForbiddenResponseBody$zodSchema: z.ZodType<
-  InviteUserForbiddenResponseBody
-> = z.object({
-  code: InviteUserForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: InviteUserForbiddenStatusCode$zodSchema,
-  type: InviteUserForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type InviteUserBadRequestResponseBody = {
-  status_code: InviteUserStatusCode400;
-  type: InviteUserBadRequestType;
-  code: InviteUserCodeMissingClientID;
-  message: string;
-};
-
-export const InviteUserBadRequestResponseBody$zodSchema: z.ZodType<
-  InviteUserBadRequestResponseBody
-> = z.object({
-  code: InviteUserCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: InviteUserStatusCode400$zodSchema,
-  type: InviteUserBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const InviteUserResponseBody$zodSchema: z.ZodType<
+  InviteUserResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type InviteUserResponse =
   | ClientUser
-  | InviteUserBadRequestResponseBody
-  | AuthError
-  | InviteUserForbiddenResponseBody
-  | NotFound
-  | Conflict
-  | RateLimit
-  | InternalError
-  | InviteUserUnprocessableEntityResponseBody;
+  | MissingClientIdError
+  | UnauthorizedError
+  | NotFoundError
+  | ConflictError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | InviteUserUnprocessableEntityResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const InviteUserResponse$zodSchema: z.ZodType<InviteUserResponse> = z
   .union([
     ClientUser$zodSchema,
-    z.lazy(() => InviteUserBadRequestResponseBody$zodSchema),
-    AuthError$zodSchema,
-    z.lazy(() => InviteUserForbiddenResponseBody$zodSchema),
-    NotFound$zodSchema,
-    Conflict$zodSchema,
-    RateLimit$zodSchema,
-    InternalError$zodSchema,
+    MissingClientIdError$zodSchema,
+    UnauthorizedError$zodSchema,
+    NotFoundError$zodSchema,
+    ConflictError$zodSchema,
+    TooManyRequestsError$zodSchema,
+    UnexpectedExceptionError$zodSchema,
     z.lazy(() => InviteUserUnprocessableEntityResponseBody$zodSchema),
+    z.union([
+      MissingScopeError$zodSchema.and(
+        z.object({
+          code: z.literal("missing_scope"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+      FeatureNotAvailableError$zodSchema.and(
+        z.object({
+          code: z.literal("feature_not_available"),
+        }).transform((v) => ({ code: v.code })),
+      ),
+    ]),
   ]);

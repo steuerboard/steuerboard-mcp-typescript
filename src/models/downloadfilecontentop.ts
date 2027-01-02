@@ -3,73 +3,31 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { AuthError, AuthError$zodSchema } from "./autherror.js";
+import {
+  FeatureNotAvailableError,
+  FeatureNotAvailableError$zodSchema,
+} from "./featurenotavailableerror.js";
 import { FileContent, FileContent$zodSchema } from "./filecontent.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const DownloadFileContentForbiddenStatusCode = {
-  FourHundredAndThree: 403,
-} as const;
-export type DownloadFileContentForbiddenStatusCode = ClosedEnum<
-  typeof DownloadFileContentForbiddenStatusCode
->;
-
-export const DownloadFileContentForbiddenStatusCode$zodSchema = z.literal(403);
-
-export const DownloadFileContentForbiddenType = {
-  AuthError: "auth_error",
-} as const;
-export type DownloadFileContentForbiddenType = ClosedEnum<
-  typeof DownloadFileContentForbiddenType
->;
-
-export const DownloadFileContentForbiddenType$zodSchema = z.enum([
-  "auth_error",
-]);
-
-export const DownloadFileContentForbiddenCode = {
-  MissingScope: "missing_scope",
-} as const;
-export type DownloadFileContentForbiddenCode = ClosedEnum<
-  typeof DownloadFileContentForbiddenCode
->;
-
-export const DownloadFileContentForbiddenCode$zodSchema = z.enum([
-  "missing_scope",
-]);
-
-export const DownloadFileContentStatusCode400 = {
-  FourHundred: 400,
-} as const;
-export type DownloadFileContentStatusCode400 = ClosedEnum<
-  typeof DownloadFileContentStatusCode400
->;
-
-export const DownloadFileContentStatusCode400$zodSchema = z.literal(400);
-
-export const DownloadFileContentBadRequestType = {
-  BadRequest: "bad_request",
-} as const;
-export type DownloadFileContentBadRequestType = ClosedEnum<
-  typeof DownloadFileContentBadRequestType
->;
-
-export const DownloadFileContentBadRequestType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const DownloadFileContentCodeMissingClientID = {
-  MissingClientId: "missing_client_id",
-} as const;
-export type DownloadFileContentCodeMissingClientID = ClosedEnum<
-  typeof DownloadFileContentCodeMissingClientID
->;
-
-export const DownloadFileContentCodeMissingClientID$zodSchema = z.enum([
-  "missing_client_id",
-]);
+import {
+  MissingClientIdError,
+  MissingClientIdError$zodSchema,
+} from "./missingclientiderror.js";
+import {
+  MissingScopeError,
+  MissingScopeError$zodSchema,
+} from "./missingscopeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnauthorizedError,
+  UnauthorizedError$zodSchema,
+} from "./unauthorizederror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type DownloadFileContentRequest = { id: string; xClientId: string };
 
@@ -144,62 +102,58 @@ export const DownloadFileContentNotFoundResponseBody$zodSchema: z.ZodType<
 }).describe("File not found");
 
 /**
- * Missing scope
+ * Forbidden
  */
-export type DownloadFileContentForbiddenResponseBody = {
-  status_code: DownloadFileContentForbiddenStatusCode;
-  type: DownloadFileContentForbiddenType;
-  code: DownloadFileContentForbiddenCode;
-  message: string;
-};
+export type DownloadFileContentResponseBody =
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
-export const DownloadFileContentForbiddenResponseBody$zodSchema: z.ZodType<
-  DownloadFileContentForbiddenResponseBody
-> = z.object({
-  code: DownloadFileContentForbiddenCode$zodSchema,
-  message: z.string(),
-  status_code: DownloadFileContentForbiddenStatusCode$zodSchema,
-  type: DownloadFileContentForbiddenType$zodSchema,
-}).describe("Missing scope");
-
-/**
- * Missing client ID
- */
-export type DownloadFileContentBadRequestResponseBody = {
-  status_code: DownloadFileContentStatusCode400;
-  type: DownloadFileContentBadRequestType;
-  code: DownloadFileContentCodeMissingClientID;
-  message: string;
-};
-
-export const DownloadFileContentBadRequestResponseBody$zodSchema: z.ZodType<
-  DownloadFileContentBadRequestResponseBody
-> = z.object({
-  code: DownloadFileContentCodeMissingClientID$zodSchema,
-  message: z.string(),
-  status_code: DownloadFileContentStatusCode400$zodSchema,
-  type: DownloadFileContentBadRequestType$zodSchema,
-}).describe("Missing client ID");
+export const DownloadFileContentResponseBody$zodSchema: z.ZodType<
+  DownloadFileContentResponseBody
+> = z.union([
+  MissingScopeError$zodSchema.and(
+    z.object({
+      code: z.literal("missing_scope"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+  FeatureNotAvailableError$zodSchema.and(
+    z.object({
+      code: z.literal("feature_not_available"),
+    }).transform((v) => ({ code: v.code })),
+  ),
+]).describe("Forbidden");
 
 export type DownloadFileContentResponse =
-  | DownloadFileContentBadRequestResponseBody
-  | AuthError
-  | DownloadFileContentForbiddenResponseBody
-  | RateLimit
-  | InternalError
+  | MissingClientIdError
+  | UnauthorizedError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | FileContent
   | DownloadFileContentUnprocessableEntityResponseBody
-  | DownloadFileContentNotFoundResponseBody;
+  | DownloadFileContentNotFoundResponseBody
+  | (MissingScopeError & { code: "missing_scope" })
+  | (FeatureNotAvailableError & { code: "feature_not_available" });
 
 export const DownloadFileContentResponse$zodSchema: z.ZodType<
   DownloadFileContentResponse
 > = z.union([
-  z.lazy(() => DownloadFileContentBadRequestResponseBody$zodSchema),
-  AuthError$zodSchema,
-  z.lazy(() => DownloadFileContentForbiddenResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  MissingClientIdError$zodSchema,
+  UnauthorizedError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   FileContent$zodSchema,
   z.lazy(() => DownloadFileContentUnprocessableEntityResponseBody$zodSchema),
   z.lazy(() => DownloadFileContentNotFoundResponseBody$zodSchema),
+  z.union([
+    MissingScopeError$zodSchema.and(
+      z.object({
+        code: z.literal("missing_scope"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+    FeatureNotAvailableError$zodSchema.and(
+      z.object({
+        code: z.literal("feature_not_available"),
+      }).transform((v) => ({ code: v.code })),
+    ),
+  ]),
 ]);

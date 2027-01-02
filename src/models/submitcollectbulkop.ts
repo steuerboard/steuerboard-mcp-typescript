@@ -3,8 +3,6 @@
  */
 
 import * as z from "zod";
-import { ClosedEnum } from "../types/enums.js";
-import { BadRequest, BadRequest$zodSchema } from "./badrequest.js";
 import {
   CollectBulkSubmission,
   CollectBulkSubmission$zodSchema,
@@ -13,71 +11,26 @@ import {
   CollectBulkSubmitForm,
   CollectBulkSubmitForm$zodSchema,
 } from "./collectbulksubmitform.js";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
-
-export const SubmitCollectBulkRequestEntityTooLargeStatusCode = {
-  FourHundredAndThirteen: 413,
-} as const;
-export type SubmitCollectBulkRequestEntityTooLargeStatusCode = ClosedEnum<
-  typeof SubmitCollectBulkRequestEntityTooLargeStatusCode
->;
-
-export const SubmitCollectBulkRequestEntityTooLargeStatusCode$zodSchema = z
-  .literal(413);
-
-export const SubmitCollectBulkRequestEntityTooLargeType = {
-  BadRequest: "bad_request",
-} as const;
-export type SubmitCollectBulkRequestEntityTooLargeType = ClosedEnum<
-  typeof SubmitCollectBulkRequestEntityTooLargeType
->;
-
-export const SubmitCollectBulkRequestEntityTooLargeType$zodSchema = z.enum([
-  "bad_request",
-]);
-
-export const SubmitCollectBulkRequestEntityTooLargeCode = {
-  PayloadTooLarge: "payload_too_large",
-} as const;
-export type SubmitCollectBulkRequestEntityTooLargeCode = ClosedEnum<
-  typeof SubmitCollectBulkRequestEntityTooLargeCode
->;
-
-export const SubmitCollectBulkRequestEntityTooLargeCode$zodSchema = z.enum([
-  "payload_too_large",
-]);
-
-export const SubmitCollectBulkNotFoundStatusCode = {
-  FourHundredAndFour: 404,
-} as const;
-export type SubmitCollectBulkNotFoundStatusCode = ClosedEnum<
-  typeof SubmitCollectBulkNotFoundStatusCode
->;
-
-export const SubmitCollectBulkNotFoundStatusCode$zodSchema = z.literal(404);
-
-export const SubmitCollectBulkNotFoundType = {
-  NotFound: "not_found",
-} as const;
-export type SubmitCollectBulkNotFoundType = ClosedEnum<
-  typeof SubmitCollectBulkNotFoundType
->;
-
-export const SubmitCollectBulkNotFoundType$zodSchema = z.enum([
-  "not_found",
-]);
-
-export const SubmitCollectBulkNotFoundCode = {
-  CollectTokenNotFound: "collect_token_not_found",
-} as const;
-export type SubmitCollectBulkNotFoundCode = ClosedEnum<
-  typeof SubmitCollectBulkNotFoundCode
->;
-
-export const SubmitCollectBulkNotFoundCode$zodSchema = z.enum([
-  "collect_token_not_found",
-]);
+import {
+  CollectTokenExpiredError,
+  CollectTokenExpiredError$zodSchema,
+} from "./collecttokenexpirederror.js";
+import {
+  CollectTokenNotFoundError,
+  CollectTokenNotFoundError$zodSchema,
+} from "./collecttokennotfounderror.js";
+import {
+  PayloadTooLargeError,
+  PayloadTooLargeError$zodSchema,
+} from "./payloadtoolargeerror.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 export type SubmitCollectBulkRequest = {
   token: string;
@@ -207,49 +160,12 @@ export const SubmitCollectBulkResponseBody$zodSchema: z.ZodType<
   z.lazy(() => SubmitCollectBulkResponseBody2$zodSchema),
 ]).describe("The validation error(s)");
 
-/**
- * Payload too large
- */
-export type SubmitCollectBulkRequestEntityTooLargeResponseBody = {
-  status_code: SubmitCollectBulkRequestEntityTooLargeStatusCode;
-  type: SubmitCollectBulkRequestEntityTooLargeType;
-  code: SubmitCollectBulkRequestEntityTooLargeCode;
-  message: string;
-};
-
-export const SubmitCollectBulkRequestEntityTooLargeResponseBody$zodSchema:
-  z.ZodType<SubmitCollectBulkRequestEntityTooLargeResponseBody> = z.object({
-    code: SubmitCollectBulkRequestEntityTooLargeCode$zodSchema,
-    message: z.string(),
-    status_code: SubmitCollectBulkRequestEntityTooLargeStatusCode$zodSchema,
-    type: SubmitCollectBulkRequestEntityTooLargeType$zodSchema,
-  }).describe("Payload too large");
-
-/**
- * Collect session not found. The token may be invalid or revoked.
- */
-export type SubmitCollectBulkNotFoundResponseBody = {
-  status_code: SubmitCollectBulkNotFoundStatusCode;
-  type: SubmitCollectBulkNotFoundType;
-  code: SubmitCollectBulkNotFoundCode;
-  message: string;
-};
-
-export const SubmitCollectBulkNotFoundResponseBody$zodSchema: z.ZodType<
-  SubmitCollectBulkNotFoundResponseBody
-> = z.object({
-  code: SubmitCollectBulkNotFoundCode$zodSchema,
-  message: z.string(),
-  status_code: SubmitCollectBulkNotFoundStatusCode$zodSchema,
-  type: SubmitCollectBulkNotFoundType$zodSchema,
-}).describe("Collect session not found. The token may be invalid or revoked.");
-
 export type SubmitCollectBulkResponse =
-  | SubmitCollectBulkNotFoundResponseBody
-  | BadRequest
-  | SubmitCollectBulkRequestEntityTooLargeResponseBody
-  | RateLimit
-  | InternalError
+  | CollectTokenNotFoundError
+  | CollectTokenExpiredError
+  | PayloadTooLargeError
+  | TooManyRequestsError
+  | UnexpectedExceptionError
   | CollectBulkSubmission
   | SubmitCollectBulkResponseBody1
   | SubmitCollectBulkResponseBody2;
@@ -257,11 +173,11 @@ export type SubmitCollectBulkResponse =
 export const SubmitCollectBulkResponse$zodSchema: z.ZodType<
   SubmitCollectBulkResponse
 > = z.union([
-  z.lazy(() => SubmitCollectBulkNotFoundResponseBody$zodSchema),
-  BadRequest$zodSchema,
-  z.lazy(() => SubmitCollectBulkRequestEntityTooLargeResponseBody$zodSchema),
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  CollectTokenNotFoundError$zodSchema,
+  CollectTokenExpiredError$zodSchema,
+  PayloadTooLargeError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   CollectBulkSubmission$zodSchema,
   z.union([
     z.lazy(() => SubmitCollectBulkResponseBody1$zodSchema),

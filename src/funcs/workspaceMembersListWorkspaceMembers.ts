@@ -7,9 +7,8 @@ import { encodeSimple } from "../lib/encodings.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import { APIError } from "../models/errors/apierror.js";
 import {
   ConnectionError,
@@ -93,9 +92,11 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path$ = pathToFunc("/workspaces/{id}/members")(
-    pathParams$,
-  );
+  const pathResult$ = encodePath("/workspaces/{id}/members", pathParams$);
+  if (!pathResult$.ok) {
+    return [pathResult$, { status: "invalid" }];
+  }
+  const path$ = pathResult$.value;
 
   const headers$ = new Headers(compactMap({
     Accept: "application/json",
@@ -167,21 +168,21 @@ async function $do(
     | ConnectionError
   >(
     M.json(200, ListWorkspaceMembersResponse$zodSchema, {
-      key: "twoHundredApplicationJsonWorkspaceMembers",
+      key: "WorkspaceMembers",
     }),
     M.json(400, ListWorkspaceMembersResponse$zodSchema, {
-      key: "fourHundredApplicationJsonObject",
+      key: "MissingClientIdError",
     }),
-    M.json(401, ListWorkspaceMembersResponse$zodSchema, { key: "auth_error" }),
-    M.json(403, ListWorkspaceMembersResponse$zodSchema, {
-      key: "fourHundredAndThreeApplicationJsonObject",
+    M.json(401, ListWorkspaceMembersResponse$zodSchema, {
+      key: "UnauthorizedError",
     }),
-    M.json(422, ListWorkspaceMembersResponse$zodSchema, {
-      key: "fourHundredAndTwentyTwoApplicationJsonObject",
+    M.json(403, ListWorkspaceMembersResponse$zodSchema, { key: "oneOf" }),
+    M.json(422, ListWorkspaceMembersResponse$zodSchema, { key: "object" }),
+    M.json(429, ListWorkspaceMembersResponse$zodSchema, {
+      key: "TooManyRequestsError",
     }),
-    M.json(429, ListWorkspaceMembersResponse$zodSchema, { key: "rate_limit" }),
     M.json(500, ListWorkspaceMembersResponse$zodSchema, {
-      key: "internal_error",
+      key: "UnexpectedExceptionError",
     }),
   )(response, req$, { extraFields: responseFields$ });
 

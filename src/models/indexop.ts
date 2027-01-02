@@ -3,8 +3,14 @@
  */
 
 import * as z from "zod";
-import { InternalError, InternalError$zodSchema } from "./internalerror.js";
-import { RateLimit, RateLimit$zodSchema } from "./ratelimit.js";
+import {
+  TooManyRequestsError,
+  TooManyRequestsError$zodSchema,
+} from "./toomanyrequestserror.js";
+import {
+  UnexpectedExceptionError,
+  UnexpectedExceptionError$zodSchema,
+} from "./unexpectedexceptionerror.js";
 
 /**
  * Steuerboard API Index
@@ -16,10 +22,13 @@ export const IndexResponseBody$zodSchema: z.ZodType<IndexResponseBody> = z
     message: z.string(),
   }).describe("Steuerboard API Index");
 
-export type IndexResponse = RateLimit | InternalError | IndexResponseBody;
+export type IndexResponse =
+  | TooManyRequestsError
+  | UnexpectedExceptionError
+  | IndexResponseBody;
 
 export const IndexResponse$zodSchema: z.ZodType<IndexResponse> = z.union([
-  RateLimit$zodSchema,
-  InternalError$zodSchema,
+  TooManyRequestsError$zodSchema,
+  UnexpectedExceptionError$zodSchema,
   z.lazy(() => IndexResponseBody$zodSchema),
 ]);
